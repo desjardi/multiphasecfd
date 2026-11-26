@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computational ThermoFluids Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  academic lab, quiet and exact; the footage carries the page
+   IDEA   a backlit shadowgraph plate: diffuse grey ground, black liquid, a ruled lab notebook around it
+   PICTURE the lab's own airblast simulation, inverted to a shadowgraph, full width under the title
+   COLOUR backlight grey #ededed (matches the inverted footage), black ink, carnelian #c8102e as the one accent; black band for codes
+   TYPE   Barlow Condensed for titles and names, Barlow for reading
+   LAYOUT title across the top, footage full-bleed beneath; research as alternating media/text rows; stacks below 760px */
+:root{color-scheme:light;--bg:#ededed;--ink:#161616;--mute:#55554f;--rule:#cfcfca;--red:#c8102e;--blk:#161616;--paper:#f7f7f5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+h1,h2,h3,.lab,.name{font-family:"Barlow Condensed",sans-serif;letter-spacing:-.01em;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(36px,4.4vw,56px);font-weight:700}
+h3{font-size:28px;font-weight:700}
+p{margin:.6em 0 0;max-width:66ch}
+img,video{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.cap{font-size:14px;color:var(--mute);margin-top:10px}
+.todo{font-style:italic;border-left:2px solid var(--red);padding-left:8px}
+
+header{padding:20px max(5vw,16px) 0}
+header .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:baseline}
+.lab{font-size:24px;font-weight:700;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:2px 22px;font-size:16px;font-weight:500}
+nav a{text-decoration:none;padding:8px 0}
+nav a:hover{text-decoration:underline}
+
+.hero{padding:clamp(36px,6vw,80px) max(5vw,16px) 0}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px clamp(24px,5vw,72px);align-items:center}
+.hero .txt{display:grid;gap:22px}
+.hero h1{font-size:clamp(48px,7vw,98px);font-weight:700;line-height:.93}
+.hero p{font-size:19px;color:#3a3a37;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{min-height:46px;display:inline-flex;align-items:center;padding:0 20px;text-decoration:none;font-weight:600;border:1.5px solid var(--ink);border-radius:2px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.reel{position:relative}
+.reel video{width:100%;aspect-ratio:720/832;max-height:84svh;object-fit:contain;margin-inline:auto}
+.hero{padding-bottom:clamp(24px,4vw,48px)}
+
+.about .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,72px)}
+.about .lede{font-size:clamp(20px,2vw,23px);line-height:1.45;margin:0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:28px;border-top:1px solid var(--rule)}
+.facts div{padding:14px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.facts b{display:block;font:700 22px "Barlow Condensed",sans-serif}
+
+.topic{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--rule)}
+.topic:nth-of-type(even) .media{order:2}
+.topic.wide{grid-template-columns:minmax(0,1fr)}
+.topic.wide .media{order:0}
+.topic .media video,.topic .media img,.gal img{width:100%;mix-blend-mode:multiply}
+.topic ul{margin:.8em 0 0;padding-left:1.1em;color:var(--mute);font-size:16px}
+.topic li{margin:.2em 0}
+.wide .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 48px}
+
+.codes{background:var(--blk);color:#e8e7e3}
+.codes .grid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.code{background:#222;border-top:3px solid var(--red);padding:24px;display:flex;flex-direction:column}
+.code h3{font-size:34px}
+.code .k{font-size:14px;color:#a8a7a2;margin-top:4px}
+.code p{color:#c9c8c3;font-size:16px;flex:1}
+.code a{margin-top:14px;font-weight:600;padding:8px 0;align-self:flex-start}
+
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 28px;list-style:none;padding:0;margin:14px 0 0}
+.ppl li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}
+.av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif}
+.name{font-size:21px;font-weight:700;display:block}
+.ppl span{font-size:14px;color:var(--mute)}
+.pi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:22px;background:var(--paper);margin-top:28px}
+.pi .av{width:76px;height:76px;font-size:28px;background:var(--red);color:#fff}
+.sub{font:700 22px "Barlow Condensed",sans-serif;margin-top:36px}
+details{margin-top:36px;border-top:2px solid var(--ink)}
+summary{cursor:pointer;font:700 24px "Barlow Condensed",sans-serif;padding:16px 0;min-height:44px}
+.alum{width:100%;border-collapse:collapse;font-size:15px}
+.alum th{text-align:left;font-weight:600;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink)}
+.alum td{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.alum td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.scroll{overflow-x:auto}
+
+.pubs{list-style:none;padding:0;margin:0}
+.yhead{font:700 30px "Barlow Condensed",sans-serif;color:var(--red);margin:28px 0 4px}
+.pubs a{white-space:nowrap}
+.pubs li{padding:12px 0;border-top:1px solid var(--rule);font-size:16px}
+.yr{font:700 24px "Barlow Condensed",sans-serif;color:var(--red)}
+.pubs i{color:var(--mute)}
+
+.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:28px}
+.gal figure{margin:0;background:transparent;border-top:1px solid var(--rule);display:flex;flex-direction:column}
+.gal img{width:100%;height:100%;object-fit:contain;flex:1}
+.gal figcaption{font-size:13px;color:var(--mute);padding:8px 10px}
+.g1{grid-column:span 4}.g2{grid-column:span 2;grid-row:span 2}.g3{grid-column:span 2}.g4{grid-column:span 2}.g5{grid-column:span 3}.g6{grid-column:span 3}
+
+.spons{display:flex;flex-wrap:wrap;gap:10px 40px;margin-top:18px;font:600 20px "Barlow Condensed",sans-serif}
+.contact{background:var(--blk);color:#e8e7e3}
+.contact .grid{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:28px}
+.contact .k{font-size:14px;color:#a8a7a2;margin-bottom:4px}
+.contact p{margin:0}
+footer{background:var(--blk);color:#8d8c87;font-size:14px;padding:18px max(5vw,16px) 28px;border-top:1px solid #2e2e2c}
+
+@media(max-width:900px){.codes .grid,.contact .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.code:first-child{grid-column:1/-1}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.gal figure{grid-column:span 1;grid-row:auto}.g1{grid-column:1/-1}}
+@media(max-width:760px){.reel video{max-height:70svh}.hero .in,.about .in,.topic,.wide .txt{grid-template-columns:minmax(0,1fr)}.topic .media{order:0!important}}
+@media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}.codes .grid,.contact .grid,.gal{grid-template-columns:minmax(0,1fr)}nav{gap:0 16px;font-size:15px}.alum{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="lab" href="#top">Computational ThermoFluids Lab</a>
+  <nav aria-label="Main"><a href="#research">Research</a><a href="#codes">Codes</a><a href="#people">People</a><a href="#publications">Publications</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<section class="hero" id="top">
+  <div class="in">
+    <div class="txt">
+      <h1>Multiphase turbulence, from first principles</h1>
+      <p>We develop the numerical methods and open-source codes that predict how liquids break up, mix, and burn, and we test them against experiments.</p>
+      <div class="btns"><a class="btn pri" href="#codes">Get our codes</a><a class="btn" href="#research">See the research</a></div>
+    </div>
+    <div class="reel">
+      <video class="vid" src="media/hero.mp4" poster="media/hero.jpg" autoplay muted loop playsinline preload="auto" aria-label="Simulated air-blast atomization, rendered as a shadowgraph"></video>
+      <p class="cap todo">Caption to come: air-blast atomizer case, code, and reference.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band about"><div class="in">
+  <h2>About the lab</h2>
+  <div>
+    <p class="lede">The CTFLab, led by Prof. Olivier Desjardins in Cornell's Sibley School of Mechanical and Aerospace Engineering, builds high-fidelity simulation tools for turbulent multiphase flows: atomizing jets and sprays, shock-driven droplet breakup, and particle-laden turbulence.</p>
+    <p>Our methods conserve mass and momentum by construction, resolve liquid–gas interfaces sharply, and bridge to sub-grid models where the smallest scales cannot be resolved. They run on leadership-class supercomputers and are released as open-source software used by groups worldwide.</p>
+    <div class="facts">
+      <div><b>W. R. Marshall Award</b>Best paper, ILASS-Americas 2025</div>
+      <div><b>~100 researchers</b>use NGA worldwide, in academia and industry</div>
+      <div><b>NSF CAREER</b>and ICMF Junior Award for multiphase flow research</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="research" style="padding-top:0"><div class="in">
+  <h2>Research</h2>
+
+  <article class="topic">
+    <div class="media"><video class="vid" src="media/simplex.mp4" poster="media/simplex.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pressure-swirl spray from a simplex atomizer"></video><p class="cap todo">Caption to come: simplex atomizer case and reference.</p></div>
+    <div><h3>Atomization and sprays</h3>
+      <p>Interface-resolved simulations of how liquid sheets, jets, and films break into droplets, from the nozzle through the dense spray, with drop-size statistics compared directly to measurements.</p>
+      <ul><li>Air-blast, pressure-swirl, and coaxial atomizers</li><li>Liquid jets in subsonic and supersonic crossflow</li><li>Non-Newtonian and viscoelastic liquids</li></ul></div>
+  </article>
+
+  <article class="topic wide">
+    <div class="media"><video class="vid" src="media/validation.mp4" poster="media/validation.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Experiment and simulation of an air-blast spray side by side"></video></div>
+    <div class="txt"><h3>Validated against experiment</h3><p>Simulations are rendered the way experiments are imaged, as backlit shadowgraphs, so breakup and drop sizes can be compared frame by frame. <span class="todo">Caption to come: experimental collaborator and reference.</span></p></div>
+  </article>
+
+  <article class="topic">
+    <div class="media"><video class="vid" src="media/sheet.mp4" poster="media/sheet.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Liquid sheet transported on a polyhedral mesh"></video><p class="cap todo">Caption to come: polyhedral VOF sheet case.</p></div>
+    <div><h3>Interface numerics and sub-grid models</h3>
+      <p>Geometric volume-of-fluid methods that are conservative and robust on any mesh, and sub-grid closures that capture films, ligaments, and perforations thinner than a grid cell.</p>
+      <ul><li>Two-plane and paraboloid interface reconstructions</li><li>Machine-learned reconstruction (PLIC-Net)</li><li>Sub-grid modeling of thin-film breakup and bag breakup</li><li>Fully conservative schemes and adaptive mesh refinement</li></ul></div>
+  </article>
+
+  <article class="topic">
+    <div class="media"><video class="vid" src="media/shockdrop.mp4" poster="media/shockdrop.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Droplet breaking up behind a strong shock"></video><p class="cap todo">Caption to come: shock–droplet case and conditions.</p></div>
+    <div><h3>Compressible multiphase flows</h3>
+      <p>All-Mach, low-dissipation methods for liquid–gas flows with shocks, applied to high-speed droplet aerobreakup and the surface damage it causes.</p>
+      <ul><li>Sharp-interface and volume-filtered compressible formulations</li><li>Shock-induced droplet aerobreakup</li><li>Compressible multiphase shear layers</li></ul></div>
+  </article>
+
+  <article class="topic" style="grid-template-columns:minmax(0,1fr)">
+    <div><h3>Particle-laden turbulence</h3>
+      <p>Euler–Lagrange and Euler–Euler methods for gas–particle flows, from dilute suspensions to strongly coupled regimes where particles generate their own turbulence, such as cluster-induced turbulence in risers and channels.</p></div>
+  </article>
+</div></section>
+
+<section class="band codes" id="codes"><div class="in">
+  <h2>Open-source codes</h2>
+  <p style="color:#c9c8c3">The tools behind our research are free to use, modify, and build on.</p>
+  <div class="grid">
+    <div class="code"><h3>NGA2</h3><div class="k">MIT license · flow solver</div><p>Object-oriented, multi-physics solver for variable-density, multiphase, reacting turbulent flows, from LES to DNS. Rewritten and released as open source in 2021, it descends from NGA, started in 2004 and used by about 100 researchers worldwide.</p><a href="https://github.com/desjardi/NGA2">github.com/desjardi/NGA2</a></div>
+    <div class="code"><h3>IRL</h3><div class="k">MPL 2.0 · geometry library</div><p>Interface Reconstruction Library: volume–volume intersections, interface reconstruction, and surface optimization for geometric VOF, on structured, unstructured, and adaptive meshes.</p><a href="https://gitlab.com/robertchiodi/interfacereconstructionlibrary">View the repository</a></div>
+    <div class="code"><h3>MAST</h3><div class="k">Part of NGA2 · compressible solver</div><p>All-Mach-number multiphase solver for turbulent liquid–gas flows with shocks.</p><a href="https://github.com/desjardi/NGA2">Included in NGA2</a></div>
+  </div>
+</div></section>
+
+<section class="band" id="people"><div class="in">
+  <h2>People</h2>
+  <div class="pi"><div class="av">OD</div><div><span class="name">Olivier Desjardins</span><p style="margin:.3em 0 0">Professor, Sibley School of Mechanical and Aerospace Engineering. Ph.D., Stanford University, 2008. On the Cornell faculty since 2011, previously at the University of Colorado Boulder.</p></div></div>
+  <div class="sub">Ph.D. students</div><ul class="ppl" id="phd"></ul>
+  <div class="sub">M.S. students</div><ul class="ppl" id="ms"></ul>
+  <details><summary>Alumni</summary>
+    <div class="scroll"><table class="alum"><thead><tr><th>Years</th><th>Name</th><th>Thesis or role</th><th>Now</th></tr></thead><tbody id="alum"></tbody></table></div>
+  </details>
+</div></section>
+
+<section class="band" id="publications" style="background:var(--paper)"><div class="in">
+  <h2>Publications</h2>
+  <p>Refereed journal articles and book chapters.</p>
+  <div id="pubs"></div>
+  <details><summary>Earlier publications, 2007–2020</summary><div id="pubs-old"></div></details>
+</div></section>
+
+<section class="band" id="gallery"><div class="in">
+  <h2>Gallery</h2>
+  <div class="gal">
+    <figure class="g1"><img src="media/g_400cpd.jpg" alt="Droplet breakup behind a shock, rendered as a shadowgraph"><figcaption class="todo">Caption to come</figcaption></figure>
+    <figure class="g2"><img src="media/g_photo.jpg" alt="Spray photograph compared with backlit renders of the simulation"><figcaption class="todo">Caption to come</figcaption></figure>
+    <figure class="g3"><img src="media/g_simplex.jpg" alt="Pressure-swirl spray cone"><figcaption class="todo">Caption to come</figcaption></figure>
+    <figure class="g4"><img src="media/g_r2p.jpg" alt="Air-blast spray close to the nozzle"><figcaption class="todo">Caption to come</figcaption></figure>
+    <figure class="g5"><img src="media/g_ljcf.jpg" alt="Liquid jet bending and breaking up in a crossflow"><figcaption class="todo">Caption to come</figcaption></figure>
+    <figure class="g6"><img src="media/g_lif.jpg" alt="Experiment and simulation of a deforming drop compared over time"><figcaption class="todo">Caption to come</figcaption></figure>
+  </div>
+  <div class="sub" style="margin-top:48px">Current sponsors</div>
+  <div class="spons"><span>National Science Foundation</span><span>Office of Naval Research</span><span>IFPRI</span></div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="in grid">
+  <div><h2>Join or work with us</h2><p style="margin-top:.8em;color:#c9c8c3">Prospective students, postdocs, and partners in industry and at national laboratories are welcome to get in touch.</p></div>
+  <div><div class="k">Email</div><p><a href="mailto:olivier.desjardins@cornell.edu">olivier.desjardins@cornell.edu</a></p></div>
+  <div><div class="k">Office</div><p>305 Upson Hall<br>Cornell University<br>Ithaca, NY 14853</p></div>
+  <div><div class="k">Phone</div><p>+1 (607) 255-4100</p></div>
+</div></section>
+<footer><div class="in">© 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const li=([n,r])=>`<li><div class="av">${esc(ini(n))}</div><div><span class="name">${esc(n)}</span><span>${esc(r)}</span></div></li>`;
+const PHD=[["Zonghao Zou","Since 2022"],["Chase Lee","Since 2022"],["Andrew Cahaly","Since 2022"],["Jean Pecquet","Since 2026"],["Abhijeet Gopalakrishnan","Since 2026"]];
+const MS=[["Arnav Kalgutkar","Since 2025"],["Nicole Dcunha","Since 2026"]];
+document.getElementById('phd').innerHTML=PHD.map(li).join('');
+document.getElementById('ms').innerHTML=MS.map(li).join('');
+
+const AL=[
+ ["2022–2025","Joseph Giliberto","Ph.D.: Toward predictive simulation of non-Newtonian spray atomization",""],
+ ["2018–2024","Austin Han","Ph.D.: Numerical modeling for mesh-independent simulations of spray atomization","Argonne National Laboratory"],
+ ["2022–2023","Fabien Evrard","Postdoc, Marie Skłodowska-Curie Fellow","Faculty, UIUC"],
+ ["2016–2022","Lam Vu","Ph.D.: Multi-scale modeling and control of liquid–gas flows with a focus on spray atomization",""],
+ ["2016–2021","Michael Kuhn","Ph.D.: Simulating atomization in compressible environments through a novel all-Mach multiphase algorithm","NREL"],
+ ["2016–2021","Joshua McCraney","Ph.D.: Capillarity: draining and surface vibrations",""],
+ ["2014–2020","Robert Chiodi","Ph.D.: Advancement of numerical methods for simulating primary atomization","Los Alamos National Laboratory"],
+ ["2017–2019","Mahesh Natarajan","Postdoc","NREL"],
+ ["2014–2018","Ravi Patel","Ph.D.: Mesoscale simulation and analysis of particle-laden flows","Sandia National Laboratories"],
+ ["2014–2018","Sheng Wang","Ph.D.: Towards large-scale simulations of two-phase flows with moving contact lines",""],
+ ["2012–2018","John A. Palmore Jr.","Ph.D.: Numerical framework for simulating multiphase flows with phase change","Faculty, University of Washington"],
+ ["2012–2017","M. Houssem Kasbaoui","Ph.D.: Clustering of heavy inertial aerosols in sheared flows","Faculty, Arizona State University"],
+ ["2014–2016","Peter Ireland","Postdoc",""],
+ ["2014–2015","Gilou Agbaglah","Postdoc","Faculty, Wayne State University"],
+ ["2013–2015","Sunil Arolla","Postdoc","Faculty, IIT Palakkad"],
+ ["2010–2014","Jeremy McCaslin","Ph.D.: Development and application of numerical methods for interfacial dynamics in turbulent liquid–gas flows","ANSYS"],
+ ["2009–2014","Jesse Capecelatro","Ph.D.: A mesoscopic formalism for simulating particle-laden flows with applications in energy conversion processes","Faculty, University of Michigan"],
+ ["2009–2014","Mark Owkes","Ph.D.: Numerical methods for simulating multiphase flows with a focus on atomization","Faculty, Montana State University"],
+ ["2011–2014","Peter Brady","Postdoc","Los Alamos National Laboratory"],
+ ["2008–2010","Bret Van Poppel","Ph.D. (CU Boulder): Numerical methods for simulating multiphase electrohydrodynamic flows with application to liquid fuel injection","Faculty, U.S. Military Academy, West Point"]];
+document.getElementById('alum').innerHTML=AL.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+const P=[{"auth": "Cahaly, A., Wasquel, V., Zou, Z., Desjardins, O., Evrard, F.", "year": 2026, "rest": "PCIC: Cylindrical volume moment calculation and interface reconstruction for sub-grid modeling in volume of fluid methods, J. Comp. Physics, 569: 115512", "doi": "10.1016/j.jcp.2026.115512"}, {"auth": "Zou, Z., Desjardins, O.", "year": 2026, "rest": "Fully conservative scheme for simulating turbulent incompressible multiphase flows, J. Comp. Physics, 567: 115329", "doi": "10.1016/j.jcp.2026.115329"}, {"auth": "Karmakar, A., Burgreen, G. W., Desjardins, O., Antaki, J. F.", "year": 2026, "rest": "A comprehensive numerical model of thrombus embolization: fluid–thrombus interactions through a coupled computational fluid dynamics–peridynamics framework, Computer Methods in Applied Mechanics and Engineering, 458: 119049", "doi": "10.1016/j.cma.2026.119049"}, {"auth": "Giliberto, J. V., Desjardins, O.", "year": 2026, "rest": "A sharp computational method for simulating multiphase viscoelastic flows, J. Non-Newtonian Fluid Mechanics, 348: 105559", "doi": "10.1016/j.jnnfm.2025.105559"}, {"auth": "Karmakar, A., Burgreen, G. W., Desjardins, O., Antaki, J. F.", "year": 2025, "rest": "Towards a model of thrombus embolization: structural response and failure of blood clots through peridynamics, Int. J. Numerical Methods in Biomedical Eng., 41 (11): e70118", "doi": "10.1002/cnm.70118"}, {"auth": "Fröde, F., Desjardins, O., Bieber, M., Reddemann, M., Kneer, R., Pitsch, H.", "year": 2025, "rest": "Multiscale simulation of spray and mixture formation for a coaxial atomizer, Int. J. Multiphase Flow, 182: 104971", "doi": "10.1016/j.ijmultiphaseflow.2024.104971"}, {"auth": "Garcia-Villalba, M., Colonius, T., Desjardins, O., Lucas, D., Mani, A., Marchisio, D., Matar, O. K., Picano, F., Zaleski, S.", "year": 2025, "rest": "Numerical methods for multiphase flows, Int. J. Multiphase Flow, 191: 105285", "doi": ""}, {"auth": "Han, A., Desjardins, O.", "year": 2024, "rest": "Sub-grid scale modeling of droplet bag breakup in VOF simulations, Int. J. Multiphase Flow, 180: 104958", "doi": "10.1016/j.ijmultiphaseflow.2024.104958"}, {"auth": "Han, A., Chiodi, R., Desjardins, O.", "year": 2024, "rest": "Capturing thin structures in VOF simulations with two-plane reconstruction. J. Comp. Physics, 519: 113453", "doi": "10.1016/j.jcp.2024.113453"}, {"auth": "Movaghar, A., Chiodi, R., Oevermann, M., Desjardins, O., Kerstein, A. R.", "year": 2024, "rest": "Assessment of a multiphase formulation of one-dimensional turbulence using direct numerical simulation of a decaying turbulent interfacial flow, Physical Review Fluids, 9 (10): 104003", "doi": "10.1103/physrevfluids.9.104003"}, {"auth": "Cahaly, A., Evrard, F., Desjardins, O.", "year": 2024, "rest": "PLIC-Net: A machine learning approach for 3D interface reconstruction in volume of fluid methods, Int. J. Multiphase Flow, 178: 104888", "doi": "10.1016/j.ijmultiphaseflow.2024.104888"}, {"auth": "Han, A., Evrard, F., Desjardins, O.", "year": 2024, "rest": "Comparison of methods for curvature estimation from volume fractions, Int. J. Multiphase Flow, 104769", "doi": "10.1016/j.ijmultiphaseflow.2024.104769"}, {"auth": "Evrard, F., Chiodi, R., Han, A., Van Wachem, B., Desjardins, O.", "year": 2023, "rest": "First moments of a polyhedron clipped by a paraboloid, SIAM Journal on Scientific Computing, 45 (5): A2250-A2274", "doi": "10.1137/22m1524308"}, {"auth": "Vu, L. X., Machicoane, N., Li, D., Morgan, T. B., Heindel, T. J., Aliseda, A., Desjardins, O.", "year": 2023, "rest": "A computational study of a two-fluid atomizing coaxial jet: Validation against experimental back-lit imaging and radiography and the influence of gas velocity and contact line model, Int. J. Multiphase Flow, 167: 104520", "doi": ""}, {"auth": "Kuhn, M. B., Desjardins, O.", "year": 2023, "rest": "A numerical study of an atomizing jet in a resonant acoustic field, Int. J. Multiphase Flow, 167: 104522", "doi": "10.1016/j.ijmultiphaseflow.2023.104522"}, {"auth": "Capecelatro, J., Desjardins, O.", "year": 2023, "rest": "Volume-filtered Euler–Lagrange method for strongly coupled fluid–particle flows, In Computation and Analysis of Turbulent Flows, Modeling Approaches and Computational Methods for Particle-Laden Turbulent Flows, Academic Press, Pages 383-417", "doi": ""}, {"auth": "Vu, L. X., Fikl, A., Bodony, D. J., Desjardins, O.", "year": 2023, "rest": "An adjoint method for control of liquid-gas flows using a sharp interface model, J. Comp. Physics, 484: 112057", "doi": "10.1016/j.jcp.2023.112057"}, {"auth": "Hagan, D., Wengrove, M., Dubief, Y., Desjardins, O., Frank-Gilchrist, D.", "year": 2023, "rest": "Particle based Large Eddy Simulation of vortex ripple dynamics using an Euler–Lagrange approach, European J. Mech.-B/Fluids, 97: 53-69", "doi": "10.1016/j.euromechflu.2022.09.003"}, {"auth": "Kuhn, M. B., Desjardins, O.", "year": 2022, "rest": "Experimentally validated high-fidelity simulations of a liquid jet in supersonic crossflow, Int. J. Multiphase Flow, 156: 104195", "doi": "10.1016/j.ijmultiphaseflow.2022.104195"}, {"auth": "Sashittal, P., Chiodi, R., Morgan, T. B., Desjardins, O., Heindel, T. J., Bodony, D. J.", "year": 2022, "rest": "Modal analysis and interface tracking of multiphase flows using Dynamic Mode Decomposition, Int. J. Multiphase Flow, 157: 104198", "doi": ""}, {"auth": "Bozonnet, C., Matas, J.-P., Balarac, G., Desjardins, O.", "year": 2022, "rest": "Stability of an air-water mixing layer: focus on the confinement effect, J. Fluid Mech., 933: A14", "doi": "10.1017/jfm.2021.1069"}, {"auth": "Chiodi, R., Desjardins, O.", "year": 2022, "rest": "General, robust, and efficient polyhedron intersection in the Interface Reconstruction Library, J. Comp. Physics, 449: 110787", "doi": "10.1016/j.jcp.2021.110787"}, {"auth": "Kuhn, M. B., Desjardins, O.", "year": 2021, "rest": "An all-Mach, low-dissipation strategy for simulating multiphase flows, J. Comp. Physics, 445: 110602", "doi": "10.1016/j.jcp.2021.110602"}, {"auth": "Bozonnet, C., Desjardins, O., Balarac, G.", "year": 2021, "rest": "Traction open boundary condition for incompressible, turbulent, single-or multi-phase flows, and surface wave simulations, J. Comp. Physics, 443: 110528", "doi": "10.1016/j.jcp.2021.110528"}, {"auth": "Carmona, J., Odier, N., Desjardins, O., Cuenot, B., Cayre, A.", "year": 2021, "rest": "A comparative study of direct numerical simulation and experimental results on a prefilming airblast atomization configuration, Atomization and Sprays, 31 (8): 9–32", "doi": "10.1615/atomizspr.2021037399"}, {"auth": "Cardin, K., Wang, S., Desjardins, O., Weislogel, M.", "year": 2021, "rest": "Rebound of large jets from superhydrophobic surfaces in low gravity, P. R. Fluids, 6: 014003", "doi": "10.1103/physrevfluids.6.014003"}, {"auth": "Baker, M. C., Fox, R. O., Kong, B., Capecelatro, J., Desjardins, O.", "year": 2020, "rest": "Reynolds-stress modeling of cluster-induced turbulence in particle-laden vertical channel flow, P. R. Fluids, 5: 074304", "doi": ""}, {"auth": "Baker, M. C., Kong, B., Capecelatro, J., Desjardins, O., Fox, R. O.", "year": 2020, "rest": "Direct comparison of Eulerian–Eulerian and Eulerian–Lagrangian simulations for particle-laden vertical channel flow, AIChE J., 66 (7): e16230", "doi": ""}, {"auth": "Palmore, J. A., Desjardins, O.", "year": 2019, "rest": "A volume of fluid framework for interface-resolved simulations of vaporizing liquid-gas flows, J. Comp. Physics, 399: 108954", "doi": "10.1016/j.jcp.2019.108954"}, {"auth": "Kasbaoui, M. H., Koch, D., Desjardins, O.", "year": 2019, "rest": "The rapid distortion of two-way coupled particle-laden turbulence, J. Fluid Mech., 877: 82–104", "doi": "10.1017/jfm.2019.568"}, {"auth": "Chiodi, R., McCaslin, J., Desjardins, O.", "year": 2019, "rest": "Interactions between turbulence and interfaces with surface tension, Turbulent Cascades II, 26: 249–256", "doi": ""}, {"auth": "Movaghar, A., Chiodi, R., Desjardins, O., Oevermann, M., Kerstein, A. R.", "year": 2019, "rest": "A subgrid-scale model for large-eddy simulation of liquid/gas interfaces based on one-dimensional turbulence, Turbulent Cascades II, 26: 83–91", "doi": ""}, {"auth": "Patel, R., Desjardins, O., Fox, R. O.", "year": 2019, "rest": "Three-dimensional conditional hyperbolic quadrature method of moments, J. Comp. Physics: X (open-access), 1: 100006 jcpx.2019.100006", "doi": "10.1016/j.jcpx.2019.100006"}, {"auth": "Kasbaoui, M. H., Koch, D., Desjardins, O.", "year": 2019, "rest": "Clustering in Euler-Euler and Euler-Lagrange simulations of unbounded homogeneous particle-laden shear, J. Fluid Mech., 859: 174–203", "doi": "10.1017/jfm.2018.796"}, {"auth": "Wang, S., Desjardins, O.", "year": 2018, "rest": "Numerical study of the critical drop size on a thin horizontal fiber: effect of fiber shape and contact angle, Chem. Eng. Sci., 187: 127–133", "doi": "10.1016/j.ces.2018.04.040"}, {"auth": "Goyal, H., Desjardins, O., Pepiot, P., Capecelatro, J.", "year": 2018, "rest": "A computational study of the effects of multiphase dynamics in catalytic upgrading of biomass pyrolysis vapor, AICHE J., 64 (9): 3341–3353", "doi": "10.1002/aic.16184"}, {"auth": "Capecelatro, J., Desjardins, O., Fox, R. O.", "year": 2018, "rest": "On the transition between turbulence regimes in particle-laden channel flows, J. Fluid Mech., 845: 499 – 519", "doi": "10.1017/jfm.2018.259"}, {"auth": "Wang, S., Desjardins, O.", "year": 2018, "rest": "3D numerical study of large-scale two-phase flows with contact lines and application to drop detachment from a horizontal fiber, Int. J. Multiphase Flow, 101: 35–46", "doi": "10.1016/j.ijmultiphaseflow.2017.12.014"}, {"auth": "Palmore, J. A., Desjardins, O.", "year": 2018, "rest": "A technique for forcing high Reynolds number isotropic turbulence in physical space, Phys. Rev. Fluids, 3 (3): 034605", "doi": "10.1103/physrevfluids.3.034605"}, {"auth": "Patel, R. G., Kong, B., Capecelatro, J., Fox, R. O., Desjardins, O.", "year": 2017, "rest": "Verification of Eulerian-Eulerian and Eulerian-Lagrangian simulations for turbulent fluid-particle flows, AIChE J., 63(12): 5396–5412, invited article", "doi": ""}, {"auth": "Kasbaoui, M. H., Patel, R., Koch, D., Desjardins, O.", "year": 2017, "rest": "An algorithm for solving the Navier-Stokes equations with shear-periodic boundary conditions and its application to homogeneously sheared turbulence, J. Fluid Mech., 833: 687–716", "doi": "10.1017/jfm.2017.734"}, {"auth": "Chiodi, R., Desjardins, O.", "year": 2017, "rest": "A reformulation of the conservative level set reinitialization equation for accurate and robust simulation of complex multiphase flows. J. Comp. Physics, 343: 186–200", "doi": "10.1016/j.jcp.2017.04.053"}, {"auth": "Ireland, P., Desjardins, O.", "year": 2017, "rest": "Improving particle drag predictions in Euler-Lagrange simulations with two-way coupling. J. Comp. Physics, 338: 405–430", "doi": "10.1016/j.jcp.2017.02.070"}, {"auth": "Kong, B., Feng, H., Capecelatro, J., Patel, R., Desjardins, O., Fox, R.", "year": 2017, "rest": "Euler–Euler anisotropic Gaussian mesoscale simulation of homogeneous cluster-induced gas–particle turbulence, AIChE J., 63(7): 2630–2643", "doi": ""}, {"auth": "Owkes, M., Desjardins, O.", "year": 2017, "rest": "A mass and momentum conserving unsplit semi-Lagrangian framework for simulating multiphase flows. J. Comp. Physics, 332(2): 21–46", "doi": "10.1016/j.jcp.2016.11.046"}, {"auth": "Agbaglah, G., Chiodi, R., Desjardins, O.", "year": 2017, "rest": "Numerical simulation of the initial destabilization of an air-blasted liquid layer. J. Fluid Mech., 812: 1024–1038", "doi": ""}, {"auth": "Capecelatro, J., Desjardins, O., Fox, R. O.", "year": 2016, "rest": "Strongly-coupled gas-particle flows in vertical channels. Part I: Reynolds-averaged two-phase statistics, Phys. Fluids, 28, 033306", "doi": "10.1063/1.4943231"}, {"auth": "Capecelatro, J., Desjardins, O., Fox, R. O.", "year": 2016, "rest": "Strongly-coupled gas-particle flows in vertical channels. Part II: Turbulence modeling, Phys. Fluids, 28, 033307", "doi": "10.1063/1.4943234"}, {"auth": "Capecelatro, J., Desjardins, O.", "year": 2015, "rest": "Mass loading effects on turbulence modulation by particle clustering in dilute and moderately dilute channel flows, J. Fluid Eng., 137: 1–8, invited article", "doi": "10.1115/1.4030644"}, {"auth": "Capecelatro, J., Desjardins, O., Fox, R. O.", "year": 2015, "rest": "Effect of domain size on fluid-particle statistics in homogeneous, gravity-driven, cluster-induced turbulence, J. Fluid Eng., 138: 1–8, invited article", "doi": "10.1115/1.4031703"}, {"auth": "Arolla, S., Desjardins, O.", "year": 2015, "rest": "Transport modeling of sedimenting particles in a turbulent pipe flow using Euler-Lagrange large eddy simulation, Int. J. Multiphase Flow, 75: 1–11", "doi": "10.1016/j.ijmultiphaseflow.2015.04.010"}, {"auth": "Capecelatro, J., Desjardins, O., Fox, R. O.", "year": 2015, "rest": "On fluid-particle dynamics in fully-developed cluster-induced turbulence, J. Fluid Mech., 780: 578–635", "doi": "10.1017/jfm.2015.459"}, {"auth": "Kasbaoui, M. H., Koch, D. L., Subramanian, G., Desjardins, O.", "year": 2015, "rest": "Preferential concentration driven instability of sheared gas-solid suspensions, J. Fluid Mech., 770: 85–123", "doi": "10.1017/jfm.2015.136"}, {"auth": "Owkes, M., Desjardins, O.", "year": 2015, "rest": "A mesh-decoupled height function method for computing interface curvature, J. Comp. Physics, 281: 285–300", "doi": "10.1016/j.jcp.2014.10.036"}, {"auth": "Capecelatro, J., Pepiot, P., Desjardins, O.", "year": 2015, "rest": "Numerical investigation and modeling of reacting gas-solid flows in the presence of clusters, Chem. Eng. Sci., 122: 403–415", "doi": "10.1016/j.ces.2014.10.005"}, {"auth": "McCaslin, J., Desjardins, O.", "year": 2014, "rest": "Numerical investigation of gravitational effects in horizontal annular liquid-gas flow, Int. J. Multiphase Flow, 67: 88–105", "doi": "10.1016/j.ijmultiphaseflow.2014.08.006"}, {"auth": "McCaslin, J., Courtine, E., Desjardins, O.", "year": 2014, "rest": "A fast marching approach to multi-dimensional extrapolation, J. Comp. Physics, 274: 393–412", "doi": "10.1016/j.jcp.2014.06.023"}, {"auth": "Capecelatro, J., Desjardins, O., Fox, R.", "year": 2014, "rest": "Numerical study of collisional particle dynamics in cluster-induced turbulence, J. Fluid Mech., 747 (R2): 1–13", "doi": "10.1017/jfm.2014.194"}, {"auth": "Owkes, M., Desjardins, O.", "year": 2014, "rest": "A computational framework for three-dimensional, un-split, geometric transport with applications to the volume-of-fluid method, J. Comp. Physics, 270: 587–612", "doi": "10.1016/j.jcp.2014.04.022"}, {"auth": "Capecelatro, J., Pepiot, P., Desjardins, O.", "year": 2014, "rest": "Numerical characterization and modeling of particle clustering in wall-bounded vertical risers, Chem. Eng. Journal, 245: 295–310", "doi": "10.1016/j.cej.2014.02.040"}, {"auth": "McCaslin, J., Desjardins, O.", "year": 2014, "rest": "A localized re-initialization equation for the conservative level set method, J. Comp. Physics, 262: 408–426", "doi": "10.1016/j.jcp.2014.01.017"}, {"auth": "Desjardins, O., McCaslin, J., Owkes, M., Brady, P.", "year": 2013, "rest": "Direct numerical and large-eddy simulation of primary atomization in complex geometries, Atomization and Sprays, 23 (11): 1001–1048, invited article", "doi": "10.1615/atomizspr.2013007679"}, {"auth": "Capecelatro, J., Desjardins, O.", "year": 2013, "rest": "Eulerian-Lagrangian modeling of turbulent liquid-solid slurries in horizontal pipes, Int. J. Multiphase Flow, 55: 64–79", "doi": "10.1016/j.ijmultiphaseflow.2013.04.006"}, {"auth": "Owkes, M., Desjardins, O.", "year": 2013, "rest": "A discontinuous Galerkin conservative level set scheme for interface capturing in multiphase flows, J. Comp. Physics, 249: 275–302", "doi": "10.1016/j.jcp.2013.04.036"}, {"auth": "Capecelatro, J., Desjardins, O.", "year": 2013, "rest": "An Euler-Lagrange strategy for simulating particle-laden flows, J. Comp. Physics, 238: 1–31", "doi": "10.1016/j.jcp.2012.12.015"}, {"auth": "Pepiot, P., Desjardins, O.", "year": 2012, "rest": "Numerical analysis of the dynamics of two-and three-dimensional fluidized bed reactors using an Euler-Lagrange approach, Powder Tech., 220: 104–121, invited article", "doi": "10.1016/j.powtec.2011.09.021"}, {"auth": "Luo, K., Pai, M., Desjardins, O., Pitsch, H.", "year": 2011, "rest": "Analysis of three-dimensional n-heptane spray flames in a model swirling combustor, Proceedings of the Combustion Institute, 33 (2): 2143–2152, recipient of a Distinguished Paper Award", "doi": ""}, {"auth": "Desjardins, O., Pitsch, H.", "year": 2010, "rest": "Detailed numerical investigation of turbulent atomization of liquid jets, Atomization and Sprays, 20 (4): –336, invited article", "doi": "10.1615/atomizspr.v20.i4.40"}, {"auth": "Van Poppel, B., Desjardins, O., Daily, J. W.", "year": 2010, "rest": "A ghost fluid, level set methodology for simulating multiphase electrohydrodynamic flows with application to liquid fuel injection, J. Comp. Physics, 229 (20): 7977–7996", "doi": ""}, {"auth": "Desjardins, O., Pitsch, H.", "year": 2009, "rest": "A spectrally refined interface approach for simulating multiphase flows, J. Comp. Physics, 228 (5): 1658–1677", "doi": "10.1016/j.jcp.2008.11.005"}, {"auth": "Pitsch, H., Desjardins, O., Balarac, G., Ihme, M.", "year": 2008, "rest": "Large-eddy simulation of turbulent reacting flows, Prog. Aerospace Sci., 44 (6): 466–478, invited review article", "doi": "10.1016/j.paerosci.2008.06.005"}, {"auth": "Desjardins, O., Moureau, V., Pitsch, H.", "year": 2008, "rest": "An accurate conservative level set/ghost fluid method for simulating turbulent atomization, J. Comp. Physics, 227 (18): 8395–8416", "doi": "10.1016/j.jcp.2008.05.027"}, {"auth": "Desjardins, O., Blanquart, G., Balarac, G., Pitsch, H.", "year": 2008, "rest": "High order conservative finite difference scheme for variable density low Mach number turbulent flows, J. Comp. Physics, 227 (15): 7125–7159", "doi": "10.1016/j.jcp.2008.03.027"}, {"auth": "Desjardins, O., Fox, R. O., Villedieu, P.", "year": 2008, "rest": "A quadrature-based moment method for dilute fluid-particles flows, J. Comp. Physics, 227 (4): 2514–2539", "doi": ""}, {"auth": "Abarzhi, S. I., Desjardins, O., Nepomnyashchy, A., Pitsch, H.", "year": 2007, "rest": "Influence of parametric forcing on the nonequilibrium dynamics of wave patterns, Phys. Rev. E, 75, 046208", "doi": ""}];
+const grp=list=>{const ys=[...new Set(list.map(p=>p.year))];return ys.map(y=>`<div class="yhead">${y}</div><ul class="pubs">${list.filter(p=>p.year===y).map(p=>`<li>${esc(p.auth)} ${esc(p.rest)}.${p.doi?` <a href="https://doi.org/${esc(p.doi)}">doi:${esc(p.doi)}</a>`:''}</li>`).join('')}</ul>`).join('')};
+document.getElementById('pubs').innerHTML=grp(P.filter(p=>p.year>=2021));
+document.getElementById('pubs-old').innerHTML=grp(P.filter(p=>p.year<2021));
+
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vids=[...document.querySelectorAll('video.vid')];
+if(still){vids.forEach(v=>{v.removeAttribute('autoplay');v.pause()})}
+else{
+ const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.play().catch(()=>{})}else{v.pause()}}),{rootMargin:'100px'});
+ vids.forEach(v=>io.observe(v));
+}
+}
+</script>
+</body>
+</html>
