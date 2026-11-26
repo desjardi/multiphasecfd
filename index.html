@@ -64,21 +64,29 @@ nav a:hover{text-decoration:underline}
 .topic li{margin:.2em 0}
 .wide .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 48px}
 
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px);margin-top:28px}
+.topics article{padding:24px 0 28px;border-top:1px solid var(--rule)}
+.topics .span{grid-column:1/-1}
+.topics ul{margin:.8em 0 0;padding-left:1.1em;color:var(--mute);font-size:16px}
+.reel video{background:#000;border-radius:3px}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .codes{background:var(--blk);color:#e8e7e3}
-.codes .grid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.codes .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
 .code{background:#222;border-top:3px solid var(--red);padding:24px;display:flex;flex-direction:column}
 .code h3{font-size:34px}
 .code .k{font-size:14px;color:#a8a7a2;margin-top:4px}
 .code p{color:#c9c8c3;font-size:16px;flex:1}
 .code a{margin-top:14px;font-weight:600;padding:8px 0;align-self:flex-start}
 
-.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 28px;list-style:none;padding:0;margin:14px 0 0}
-.ppl li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 20px;list-style:none;padding:0;margin:16px 0 0}
+.ppl li{display:flex;flex-direction:column;gap:10px}
+.ppl .av{width:100%;height:auto;aspect-ratio:1;border-radius:3px;font-size:44px;background:#d9d9d4;color:#8a8a84}
+.ppl .av img{border-radius:3px}
 .av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif}
 .name{font-size:21px;font-weight:700;display:block}
 .ppl span{font-size:14px;color:var(--mute)}
-.pi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:22px;background:var(--paper);margin-top:28px}
-.pi .av{width:76px;height:76px;font-size:28px;background:var(--red);color:#fff}
+.pi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding:20px;background:var(--paper);margin-top:28px}
+.pi .av{width:132px;height:132px;border-radius:3px;font-size:44px;background:#d9d9d4;color:#8a8a84}
 .sub{font:700 22px "Barlow Condensed",sans-serif;margin-top:36px}
 details{margin-top:36px;border-top:2px solid var(--ink)}
 summary{cursor:pointer;font:700 24px "Barlow Condensed",sans-serif;padding:16px 0;min-height:44px}
@@ -108,15 +116,15 @@ summary{cursor:pointer;font:700 24px "Barlow Condensed",sans-serif;padding:16px 
 .contact p{margin:0}
 footer{background:var(--blk);color:#8d8c87;font-size:14px;padding:18px max(5vw,16px) 28px;border-top:1px solid #2e2e2c}
 
-@media(max-width:900px){.codes .grid,.contact .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.code:first-child{grid-column:1/-1}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.gal figure{grid-column:span 1;grid-row:auto}.g1{grid-column:1/-1}}
-@media(max-width:760px){.reel video{max-height:70svh}.hero .in,.about .in,.topic,.wide .txt{grid-template-columns:minmax(0,1fr)}.topic .media{order:0!important}}
-@media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}.codes .grid,.contact .grid,.gal{grid-template-columns:minmax(0,1fr)}nav{gap:0 16px;font-size:15px}.alum{font-size:14px}}
+@media(max-width:900px){.codes .grid,.contact .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.gal figure{grid-column:span 1;grid-row:auto}.g1{grid-column:1/-1}}
+@media(max-width:760px){.topics{grid-template-columns:minmax(0,1fr)}.reel video{max-height:70svh}.hero .in,.about .in,.topic,.wide .txt{grid-template-columns:minmax(0,1fr)}.topic .media{order:0!important}}
+@media(max-width:560px){.ppl{grid-template-columns:repeat(2,minmax(0,1fr))}.pi .av{width:96px;height:96px}.facts{grid-template-columns:minmax(0,1fr)}.codes .grid,.contact .grid,.gal{grid-template-columns:minmax(0,1fr)}nav{gap:0 16px;font-size:15px}.alum{font-size:14px}}
 </style>
 </head>
 <body>
 <header><div class="in">
   <a class="lab" href="#top">Computational ThermoFluids Lab</a>
-  <nav aria-label="Main"><a href="#research">Research</a><a href="#codes">Codes</a><a href="#people">People</a><a href="#publications">Publications</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="#research">Research</a><a href="#codes">Codes</a><a href="#people">People</a><a href="#publications">Publications</a><a href="#contact">Contact</a></nav>
 </div></header>
 
 <section class="hero" id="top">
@@ -148,37 +156,16 @@ footer{background:var(--blk);color:#8d8c87;font-size:14px;padding:18px max(5vw,1
 
 <section class="band" id="research" style="padding-top:0"><div class="in">
   <h2>Research</h2>
-
-  <article class="topic">
-    <div class="media"><video class="vid" src="media/simplex.mp4" poster="media/simplex.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pressure-swirl spray from a simplex atomizer"></video><p class="cap todo">Caption to come: simplex atomizer case and reference.</p></div>
-    <div><h3>Atomization and sprays</h3>
-      <p>Interface-resolved simulations of how liquid sheets, jets, and films break into droplets, from the nozzle through the dense spray, with drop-size statistics compared directly to measurements.</p>
-      <ul><li>Air-blast, pressure-swirl, and coaxial atomizers</li><li>Liquid jets in subsonic and supersonic crossflow</li><li>Non-Newtonian and viscoelastic liquids</li></ul></div>
-  </article>
-
-  <article class="topic wide">
-    <div class="media"><video class="vid" src="media/validation.mp4" poster="media/validation.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Experiment and simulation of an air-blast spray side by side"></video></div>
-    <div class="txt"><h3>Validated against experiment</h3><p>Simulations are rendered the way experiments are imaged, as backlit shadowgraphs, so breakup and drop sizes can be compared frame by frame. <span class="todo">Caption to come: experimental collaborator and reference.</span></p></div>
-  </article>
-
-  <article class="topic">
-    <div class="media"><video class="vid" src="media/sheet.mp4" poster="media/sheet.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Liquid sheet transported on a polyhedral mesh"></video><p class="cap todo">Caption to come: polyhedral VOF sheet case.</p></div>
-    <div><h3>Interface numerics and sub-grid models</h3>
-      <p>Geometric volume-of-fluid methods that are conservative and robust on any mesh, and sub-grid closures that capture films, ligaments, and perforations thinner than a grid cell.</p>
-      <ul><li>Two-plane and paraboloid interface reconstructions</li><li>Machine-learned reconstruction (PLIC-Net)</li><li>Sub-grid modeling of thin-film breakup and bag breakup</li><li>Fully conservative schemes and adaptive mesh refinement</li></ul></div>
-  </article>
-
-  <article class="topic">
-    <div class="media"><video class="vid" src="media/shockdrop.mp4" poster="media/shockdrop.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Droplet breaking up behind a strong shock"></video><p class="cap todo">Caption to come: shock–droplet case and conditions.</p></div>
-    <div><h3>Compressible multiphase flows</h3>
-      <p>All-Mach, low-dissipation methods for liquid–gas flows with shocks, applied to high-speed droplet aerobreakup and the surface damage it causes.</p>
-      <ul><li>Sharp-interface and volume-filtered compressible formulations</li><li>Shock-induced droplet aerobreakup</li><li>Compressible multiphase shear layers</li></ul></div>
-  </article>
-
-  <article class="topic" style="grid-template-columns:minmax(0,1fr)">
-    <div><h3>Particle-laden turbulence</h3>
-      <p>Euler–Lagrange and Euler–Euler methods for gas–particle flows, from dilute suspensions to strongly coupled regimes where particles generate their own turbulence, such as cluster-induced turbulence in risers and channels.</p></div>
-  </article>
+  <p>We build predictive simulation tools for liquid–gas and gas–particle flows, and the numerical methods underneath them.</p>
+  <div class="topics">
+    <article><h3>Atomization and sprays</h3><p>Interface-resolved simulations of liquid jets, sheets, and films breaking into droplets, from inside the injector through the dense spray, with drop statistics compared to measurements.</p><ul><li>Air-blast, pressure-swirl, and coaxial atomizers</li><li>Liquid jets in subsonic and supersonic crossflow</li><li>Non-Newtonian and viscoelastic liquids</li></ul></article>
+    <article><h3>Sub-grid models for break-up</h3><p>Closures that carry liquid structures thinner than the mesh, so spray simulations predict break-up without resolving every film and ligament.</p><ul><li>Sub-grid ligaments and thin films</li><li>Film perforation and bag break-up</li><li>Break-up models bridging resolved and Lagrangian drops</li></ul></article>
+    <article><h3>Interface numerics</h3><p>Geometric volume-of-fluid methods that conserve mass and momentum by construction and stay robust on any mesh.</p><ul><li>Two-plane and paraboloid interface reconstructions</li><li>Machine-learned reconstruction</li><li>Fully conservative transport schemes</li></ul></article>
+    <article><h3>Evaporation and cavitation</h3><p>Phase change at resolved interfaces: droplets vaporizing in turbulence, and vapor cavities forming and collapsing in liquids.</p></article>
+    <article><h3>Compressible multiphase flows</h3><p>All-Mach, low-dissipation methods for liquid–gas flows with shocks, applied to high-speed droplet aerobreakup and the surface damage it causes.</p></article>
+    <article><h3>Particle-laden turbulence</h3><p>Euler–Lagrange and Euler–Euler methods for gas–particle flows, from dilute suspensions to strongly coupled regimes such as cluster-induced turbulence.</p></article>
+    <article class="span"><h3>Complex geometry and high-performance computing</h3><p>Real injectors and devices at full scale: immersed boundaries for complex geometry, adaptive mesh refinement to concentrate resolution where interfaces are, and GPU implementations that run on today's largest supercomputers.</p></article>
+  </div>
 </div></section>
 
 <section class="band codes" id="codes"><div class="in">
@@ -187,13 +174,13 @@ footer{background:var(--blk);color:#8d8c87;font-size:14px;padding:18px max(5vw,1
   <div class="grid">
     <div class="code"><h3>NGA2</h3><div class="k">MIT license · flow solver</div><p>Object-oriented, multi-physics solver for variable-density, multiphase, reacting turbulent flows, from LES to DNS. Rewritten and released as open source in 2021, it descends from NGA, started in 2004 and used by about 100 researchers worldwide.</p><a href="https://github.com/desjardi/NGA2">github.com/desjardi/NGA2</a></div>
     <div class="code"><h3>IRL</h3><div class="k">MPL 2.0 · geometry library</div><p>Interface Reconstruction Library: volume–volume intersections, interface reconstruction, and surface optimization for geometric VOF, on structured, unstructured, and adaptive meshes.</p><a href="https://gitlab.com/robertchiodi/interfacereconstructionlibrary">View the repository</a></div>
-    <div class="code"><h3>MAST</h3><div class="k">Part of NGA2 · compressible solver</div><p>All-Mach-number multiphase solver for turbulent liquid–gas flows with shocks.</p><a href="https://github.com/desjardi/NGA2">Included in NGA2</a></div>
+    
   </div>
 </div></section>
 
 <section class="band" id="people"><div class="in">
   <h2>People</h2>
-  <div class="pi"><div class="av">OD</div><div><span class="name">Olivier Desjardins</span><p style="margin:.3em 0 0">Professor, Sibley School of Mechanical and Aerospace Engineering. Ph.D., Stanford University, 2008. On the Cornell faculty since 2011, previously at the University of Colorado Boulder.</p></div></div>
+  <div class="pi"><div class="av" data-i="OD"><img src="media/people/olivier-desjardins.jpg" alt="Olivier Desjardins"></div><div><span class="name">Olivier Desjardins</span><p style="margin:.3em 0 0">Professor, Sibley School of Mechanical and Aerospace Engineering. Ph.D., Stanford University, 2008. On the Cornell faculty since 2011, previously at the University of Colorado Boulder.</p></div></div>
   <div class="sub">Ph.D. students</div><ul class="ppl" id="phd"></ul>
   <div class="sub">M.S. students</div><ul class="ppl" id="ms"></ul>
   <details><summary>Alumni</summary>
@@ -208,19 +195,7 @@ footer{background:var(--blk);color:#8d8c87;font-size:14px;padding:18px max(5vw,1
   <details><summary>Earlier publications, 2007–2020</summary><div id="pubs-old"></div></details>
 </div></section>
 
-<section class="band" id="gallery"><div class="in">
-  <h2>Gallery</h2>
-  <div class="gal">
-    <figure class="g1"><img src="media/g_400cpd.jpg" alt="Droplet breakup behind a shock, rendered as a shadowgraph"><figcaption class="todo">Caption to come</figcaption></figure>
-    <figure class="g2"><img src="media/g_photo.jpg" alt="Spray photograph compared with backlit renders of the simulation"><figcaption class="todo">Caption to come</figcaption></figure>
-    <figure class="g3"><img src="media/g_simplex.jpg" alt="Pressure-swirl spray cone"><figcaption class="todo">Caption to come</figcaption></figure>
-    <figure class="g4"><img src="media/g_r2p.jpg" alt="Air-blast spray close to the nozzle"><figcaption class="todo">Caption to come</figcaption></figure>
-    <figure class="g5"><img src="media/g_ljcf.jpg" alt="Liquid jet bending and breaking up in a crossflow"><figcaption class="todo">Caption to come</figcaption></figure>
-    <figure class="g6"><img src="media/g_lif.jpg" alt="Experiment and simulation of a deforming drop compared over time"><figcaption class="todo">Caption to come</figcaption></figure>
-  </div>
-  <div class="sub" style="margin-top:48px">Current sponsors</div>
-  <div class="spons"><span>National Science Foundation</span><span>Office of Naval Research</span><span>IFPRI</span></div>
-</div></section>
+
 
 <section class="band contact" id="contact"><div class="in grid">
   <div><h2>Join or work with us</h2><p style="margin-top:.8em;color:#c9c8c3">Prospective students, postdocs, and partners in industry and at national laboratories are welcome to get in touch.</p></div>
@@ -234,11 +209,14 @@ footer{background:var(--blk);color:#8d8c87;font-size:14px;padding:18px max(5vw,1
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
-const li=([n,r])=>`<li><div class="av">${esc(ini(n))}</div><div><span class="name">${esc(n)}</span><span>${esc(r)}</span></div></li>`;
+const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
+const av=n=>`<div class="av" data-i="${esc(ini(n))}"><img src="media/people/${slug(n)}.jpg" alt="${esc(n)}"></div>`;
+const li=([n,r])=>`<li>${av(n)}<div><span class="name">${esc(n)}</span><span>${esc(r)}</span></div></li>`;
 const PHD=[["Zonghao Zou","Since 2022"],["Chase Lee","Since 2022"],["Andrew Cahaly","Since 2022"],["Jean Pecquet","Since 2026"],["Abhijeet Gopalakrishnan","Since 2026"]];
 const MS=[["Arnav Kalgutkar","Since 2025"],["Nicole Dcunha","Since 2026"]];
 document.getElementById('phd').innerHTML=PHD.map(li).join('');
 document.getElementById('ms').innerHTML=MS.map(li).join('');
+for(const im of document.querySelectorAll('.av img')){const f=()=>{const d=im.parentNode;d.textContent=d.dataset.i};if(im.complete&&!im.naturalWidth)f();else im.addEventListener('error',f)}
 
 const AL=[
  ["2022–2025","Joseph Giliberto","Ph.D.: Toward predictive simulation of non-Newtonian spray atomization",""],
