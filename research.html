@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research · CTFLab</title>
+<meta name="description" content="Research areas of the Computational ThermoFluids Lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
+  <nav aria-label="Main"><a href="research.html" aria-current=page>Research</a><a href="gallery.html">Gallery</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<section class="pagehead"><div class="in"><h1>Research</h1><p>We build predictive simulation tools for liquid–gas and gas–particle flows, and the numerical methods underneath them.</p></div></section>
+<section class="band" id="research" style="padding-top:8px"><div class="in">
+    <div class="topics">
+    <article id="atomization-and-sprays"><h3>Atomization and sprays</h3><p>Interface-resolved simulations of liquid jets, sheets, and films breaking into droplets, from inside the injector through the dense spray, with drop statistics compared to measurements.</p><ul><li>Air-blast, pressure-swirl, and coaxial atomizers</li><li>Liquid jets in subsonic and supersonic crossflow</li><li>Non-Newtonian and viscoelastic liquids</li></ul></article>
+    <article id="sub-grid-models-for-break-up"><h3>Sub-grid models for break-up</h3><p>Closures that carry liquid structures thinner than the mesh, so spray simulations predict break-up without resolving every film and ligament.</p><ul><li>Sub-grid ligaments and thin films</li><li>Film perforation and bag break-up</li><li>Break-up models bridging resolved and Lagrangian drops</li></ul></article>
+    <article id="interface-numerics"><h3>Interface numerics</h3><p>Geometric volume-of-fluid methods that conserve mass and momentum by construction and stay robust on any mesh.</p><ul><li>Two-plane and paraboloid interface reconstructions</li><li>Machine-learned reconstruction</li><li>Fully conservative transport schemes</li></ul></article>
+    <article id="evaporation-and-cavitation"><h3>Evaporation and cavitation</h3><p>Phase change at resolved interfaces: droplets vaporizing in turbulence, and vapor cavities forming and collapsing in liquids.</p></article>
+    <article id="compressible-multiphase-flows"><h3>Compressible multiphase flows</h3><p>All-Mach, low-dissipation methods for liquid–gas flows with shocks, applied to high-speed droplet aerobreakup and the surface damage it causes.</p></article>
+    <article id="particle-laden-turbulence"><h3>Particle-laden turbulence</h3><p>Euler–Lagrange and Euler–Euler methods for gas–particle flows, from dilute suspensions to strongly coupled regimes such as cluster-induced turbulence.</p></article>
+    <article class="span" id="complex-geometry-and-high-performance-computing"><h3>Complex geometry and high-performance computing</h3><p>Real injectors and devices at full scale: immersed boundaries for complex geometry, adaptive mesh refinement to concentrate resolution where interfaces are, and GPU implementations that run on today's largest supercomputers.</p></article>
+  </div>
+</div></section>
+<footer><div class="in">
+  <div class="fcontact"><span>305 Upson Hall, Cornell University, Ithaca, NY 14853</span><a href="mailto:olivier.desjardins@cornell.edu">olivier.desjardins@cornell.edu</a><span>+1 (607) 255-4100</span></div>
+  © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>

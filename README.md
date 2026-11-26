@@ -2,9 +2,18 @@
 
 Website of the Computational ThermoFluids Lab (Cornell MAE), served with GitHub Pages.
 
-- `index.html`: the whole site (one page). Team, alumni and publication lists are the arrays `PHD`, `MS`, `AL` and `P` in the script at the bottom.
-- `media/`: the hero video (H.264 MP4) and its poster JPEG.
-- `media/people/`: headshots named `first-last.jpg` (for example `zonghao-zou.jpg`), square crops; anyone without a photo shows their initials.
-- `.nojekyll`: tells GitHub Pages to serve the files as they are, without running Jekyll.
+## Pages
+- `index.html`: home (hero video, about, research areas, contact)
+- `research.html`, `gallery.html`, `codes.html`, `people.html`, `publications.html`
+
+Every page shares `style.css` and `site.js`. The header, navigation and footer are repeated in each page, so a change to the menu or footer has to be made in all six files.
+
+## Editing content
+- People and alumni: the arrays `PHD`, `MS` and `AL` in `people.js`.
+- Headshots: `media/people/first-last.jpg` (for example `zonghao-zou.jpg`), square crops; anyone without a photo shows `placeholder.jpg` (Ezra Cornell).
+- Publications: the array `P` in `publications.js`, one object per paper, newest first.
+- Gallery: the `<figure>` blocks in `gallery.html`; clips live in `media/research/` (H.264 MP4 plus a poster JPEG each).
 
 To update the site, edit the files, commit, and push to `main`; GitHub Pages republishes within a minute or two.
+
+`.nojekyll` tells GitHub Pages to serve the files as they are, without running Jekyll.
