@@ -160,3 +160,6 @@ footer{margin-top:auto}
 .tmedia figure.tall video{width:auto;max-width:100%;max-height:min(640px,80svh);margin-inline:auto}
 @media(max-width:900px){.theme .in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.tmedia{grid-template-columns:minmax(0,1fr)}}
+.ttext .sub{margin-top:24px;font-size:19px}
+.keyp li{font-size:14px;padding:8px 0}
+.more{margin-top:14px}

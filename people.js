@@ -7,8 +7,9 @@ const av=n=>`<div class="av" data-i="${esc(ini(n))}"><img src="media/people/${sl
 const li=([n,r])=>`<li>${av(n)}<div><span class="name">${esc(n)}</span><span>${esc(r)}</span></div></li>`;
 const PHD=[["Zonghao Zou","Since 2022"],["Chase Lee","Since 2022"],["Andrew Cahaly","Since 2022"],["Jean Pecquet","Since 2026"],["Abhijeet Gopalakrishnan","Since 2026"]];
 const MS=[["Arnav Kalgutkar","Since 2025"],["Nicole Dcunha","Since 2026"]];
-document.getElementById('phd').innerHTML=PHD.map(li).join('');
-document.getElementById('ms').innerHTML=MS.map(li).join('');
+const el=id=>document.getElementById(id);
+if(el('phd'))el('phd').innerHTML=PHD.map(li).join('');
+if(el('ms'))el('ms').innerHTML=MS.map(li).join('');
 const AL=[
  ["2022–2025","Joseph Giliberto","Ph.D.: Toward predictive simulation of non-Newtonian spray atomization","Institute for Defense Analyses"],
  ["2018–2024","Austin Han","Ph.D.: Numerical modeling for mesh-independent simulations of spray atomization","Argonne National Laboratory"],
@@ -30,6 +31,11 @@ const AL=[
  ["2009–2014","Mark Owkes","Ph.D.: Numerical methods for simulating multiphase flows with a focus on atomization","Faculty, Montana State University"],
  ["2011–2014","Peter Brady","Postdoc","Los Alamos National Laboratory"],
  ["2008–2010","Bret Van Poppel","Ph.D. (CU Boulder): Numerical methods for simulating multiphase electrohydrodynamic flows with application to liquid fuel injection","Faculty, U.S. Military Academy, West Point"]];
-document.getElementById('alum').innerHTML=AL.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+if(el('alum'))el('alum').innerHTML=AL.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+// Where alumni are now, as one sentence (Contact page, #alumni-now), built from the last column of AL.
+const now=el('alumni-now');
+if(now){const short={'U.S. Military Academy, West Point':'West Point'},list=new Intl.ListFormat('en',{type:'conjunction'});
+ const uniq=a=>[...new Set(a)].map(x=>short[x]||x),fac=uniq(AL.map(r=>r[3]).filter(x=>x.startsWith('Faculty, ')).map(x=>x.slice(9))),oth=uniq(AL.map(r=>r[3]).filter(x=>x&&!x.startsWith('Faculty, ')));
+ now.textContent=`Our former students and postdocs are now faculty at ${list.format(fac)}, and researchers and engineers at ${list.format(oth)}.`}
 
 }
