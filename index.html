@@ -9,11 +9,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.multiphasecfd.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Computational ThermoFluids Lab">
+<meta property="og:title" content="Computational ThermoFluids Lab">
+<meta property="og:description" content="Computational ThermoFluids Lab at Cornell University: numerical methods and open-source codes for multiphase turbulence.">
+<meta property="og:url" content="https://www.multiphasecfd.com/">
+<meta property="og:image" content="https://www.multiphasecfd.com/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ResearchOrganization", "name": "Computational ThermoFluids Lab", "alternateName": "CTFLab", "url": "https://www.multiphasecfd.com/", "logo": "https://www.multiphasecfd.com/favicon.svg", "description": "Numerical methods and open-source codes for turbulent multiphase flows at Cornell University.", "parentOrganization": {"@type": "CollegeOrUniversity", "name": "Cornell University"}, "address": {"@type": "PostalAddress", "streetAddress": "305 Upson Hall", "addressLocality": "Ithaca", "addressRegion": "NY", "postalCode": "14853", "addressCountry": "US"}, "founder": {"@type": "Person", "name": "Olivier Desjardins", "jobTitle": "Professor", "url": "https://www.multiphasecfd.com/people.html", "image": "https://www.multiphasecfd.com/media/people/olivier-desjardins.jpg", "affiliation": {"@type": "CollegeOrUniversity", "name": "Cornell University", "department": "Sibley School of Mechanical and Aerospace Engineering"}, "sameAs": ["https://orcid.org/0000-0001-6477-6658", "https://scholar.google.com/citations?user=zH5cDo0AAAAJ", "https://github.com/desjardi"]}, "sameAs": ["https://github.com/desjardi/NGA2"]}</script>
 </head>
 <body>
 <header><div class="in">
   <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
-  <nav aria-label="Main"><a href="research.html">Research</a><a href="gallery.html">Gallery</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="index.html#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="research.html">Research</a><a href="gallery.html">Gallery</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="splash.html">Make a splash</a><a href="index.html#contact">Contact</a></nav>
 </div></header>
 <section class="hero" id="top">
   <div class="in">
@@ -38,9 +50,8 @@
 <section class="band" style="padding-top:0"><div class="in"><h2>Research areas</h2><ul class="areas"><li><a href="research.html#atomization-and-sprays">Atomization and sprays</a></li><li><a href="research.html#sub-grid-models-for-break-up">Sub-grid models for break-up</a></li><li><a href="research.html#interface-numerics">Interface numerics</a></li><li><a href="research.html#evaporation-and-cavitation">Evaporation and cavitation</a></li><li><a href="research.html#compressible-multiphase-flows">Compressible multiphase flows</a></li><li><a href="research.html#particle-laden-turbulence">Particle-laden turbulence</a></li><li><a href="research.html#complex-geometry-and-high-performance-computing">Complex geometry and high-performance computing</a></li></ul></div></section>
 <section class="band contact" id="contact"><div class="in grid">
   <div><h2>Join or work with us</h2><p style="margin-top:.8em;color:#c9c8c3">Prospective students, postdocs, and partners in industry and at national laboratories are welcome to get in touch.</p></div>
-  <div><div class="k">Email</div><p><a href="mailto:olivier.desjardins@cornell.edu">olivier.desjardins@cornell.edu</a></p></div>
+  <div id="emailbox" hidden><div class="k">Email</div><p id="email"></p></div>
   <div><div class="k">Office</div><p>305 Upson Hall<br>Cornell University<br>Ithaca, NY 14853</p></div>
-  <div><div class="k">Phone</div><p>+1 (607) 255-4100</p></div>
 </div></section>
 <footer><div class="in">
   © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
