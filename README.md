@@ -18,6 +18,8 @@ Every page shares `style.css` and `site.js`. The header, navigation and footer a
 
 To update the site, edit the files, commit, and push to `main`; GitHub Pages republishes within a minute or two.
 
+The `CNAME` file tells GitHub Pages to serve the site at www.multiphasecfd.com. The domain is registered with Wix, whose DNS points `www` (CNAME) at desjardi.github.io and the bare domain (A records) at GitHub's Pages servers.
+
 `.nojekyll` tells GitHub Pages to serve the files as they are, without running Jekyll.
 
 `gallery.html` only redirects the old site's `/gallery` address to Research.
