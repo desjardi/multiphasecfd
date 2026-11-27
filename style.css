@@ -170,3 +170,13 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 @media(max-width:560px){.ctrls{grid-template-columns:max-content minmax(0,1fr) max-content;width:100%}}
 /* once the tank is full, its message sits on the water at the bottom, clear of the speed readout */
 .tank .hint.full{top:auto;bottom:14px;right:max(5vw,16px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.tmedia figcaption .ex{display:block;margin-top:4px}
+.tmedia figcaption code{font-size:12px}
+/* home-page teaser for Make a splash: one quiet row, not a banner */
+.teaser{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:24px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--rule);padding-top:24px}
+.teaser img{width:100%;height:auto;display:block;border-radius:3px}
+.teaser h3{margin:0 0 6px;font:700 24px "Barlow Condensed",sans-serif}
+.teaser p{margin:0 0 8px;color:var(--mute);max-width:60ch}
+.teaser .go{font-weight:600}
+.teaser:hover .go{color:var(--red)}
+@media(max-width:560px){.teaser{grid-template-columns:110px minmax(0,1fr);gap:16px}}
