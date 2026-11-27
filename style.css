@@ -50,7 +50,7 @@ nav a:hover{text-decoration:underline}
 .topic:nth-of-type(even) .media{order:2}
 .topic.wide{grid-template-columns:minmax(0,1fr)}
 .topic.wide .media{order:0}
-.topic .media video,.topic .media img,.gal img{width:100%;mix-blend-mode:multiply}
+.topic .media video,.topic .media img{width:100%;mix-blend-mode:multiply}
 .topic ul{margin:.8em 0 0;padding-left:1.1em;color:var(--mute);font-size:16px}
 .topic li{margin:.2em 0}
 .wide .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 48px}
@@ -98,11 +98,6 @@ summary{cursor:pointer;font:700 24px "Barlow Condensed",sans-serif;padding:16px 
 .yr{font:700 24px "Barlow Condensed",sans-serif;color:var(--red)}
 .pubs i{color:var(--mute)}
 
-.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:28px}
-.gal figure{margin:0;background:transparent;border-top:1px solid var(--rule);display:flex;flex-direction:column}
-.gal img{width:100%;height:100%;object-fit:contain;flex:1}
-.gal figcaption{font-size:13px;color:var(--mute);padding:8px 10px}
-.g1{grid-column:span 4}.g2{grid-column:span 2;grid-row:span 2}.g3{grid-column:span 2}.g4{grid-column:span 2}.g5{grid-column:span 3}.g6{grid-column:span 3}
 
 .spons{display:flex;flex-wrap:wrap;gap:10px 40px;margin-top:18px;font:600 20px "Barlow Condensed",sans-serif}
 .contact{background:var(--blk);color:#e8e7e3}
@@ -111,9 +106,9 @@ summary{cursor:pointer;font:700 24px "Barlow Condensed",sans-serif;padding:16px 
 .contact p{margin:0}
 footer{background:var(--blk);color:#8d8c87;font-size:14px;padding:18px max(5vw,16px) 28px;border-top:1px solid #2e2e2c}
 
-@media(max-width:900px){.codes .grid,.contact .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.gal figure{grid-column:span 1;grid-row:auto}.g1{grid-column:1/-1}}
+@media(max-width:900px){.codes .grid,.contact .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:760px){.topics{grid-template-columns:minmax(0,1fr)}.reel video{max-height:70svh}.hero .in,.about .in,.topic,.wide .txt{grid-template-columns:minmax(0,1fr)}.topic .media{order:0!important}}
-@media(max-width:560px){.ppl{grid-template-columns:repeat(2,minmax(0,1fr))}.pi .av{width:96px;height:96px}.facts{grid-template-columns:minmax(0,1fr)}.codes .grid,.contact .grid,.gal{grid-template-columns:minmax(0,1fr)}nav{gap:0 16px;font-size:15px}.alum{font-size:14px}}
+@media(max-width:560px){.ppl{grid-template-columns:repeat(2,minmax(0,1fr))}.pi .av{width:96px;height:96px}.facts{grid-template-columns:minmax(0,1fr)}.codes .grid,.contact .grid{grid-template-columns:minmax(0,1fr)}nav{gap:0 16px;font-size:15px}.alum{font-size:14px}}
 
 nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .pagehead{padding:clamp(32px,5vw,64px) max(5vw,16px) clamp(8px,2vw,16px)}
@@ -122,10 +117,6 @@ nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px
 .areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 28px;margin-top:24px;list-style:none;padding:0}
 .areas a{display:block;padding:14px 0;border-top:1px solid var(--rule);font:700 22px "Barlow Condensed",sans-serif;text-decoration:none}
 .areas a:hover{color:var(--red)}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:28px 20px;margin-top:8px}
-.gallery figure{margin:0}
-.gallery video{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;border-radius:3px;display:block}
-.gallery figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 .fcontact{display:flex;flex-wrap:wrap;gap:6px 28px;margin-bottom:10px;color:#c9c8c3}
 .fcontact a{color:#e8e7e3}
 body{display:flex;flex-direction:column;min-height:100svh}
@@ -166,5 +157,6 @@ footer{margin-top:auto}
 .tmedia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;align-content:start}
 .tmedia figure{margin:0}.tmedia figure.wide{grid-column:1/-1}
 .tmedia video{width:100%;display:block;mix-blend-mode:multiply}
+.tmedia figure.tall video{width:auto;max-width:100%;max-height:min(640px,80svh);margin-inline:auto}
 @media(max-width:900px){.theme .in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.tmedia{grid-template-columns:minmax(0,1fr)}}

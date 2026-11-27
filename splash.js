@@ -682,7 +682,7 @@ globalThis.TwoPhase = TwoPhase;
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),kv=document.getElementById('k'),kctx=kv.getContext('2d'),dyeC=document.createElement('canvas'),dctx=dyeC.getContext('2d'),ov=document.getElementById('o'),octx=ov.getContext('2d'),hint=document.getElementById('hint'),slowEl=document.getElementById('slow');
 const H=0.1,POOL=0.013;
-let MG2=0,LP=null,dimg=null,sim=null,dpr=1,px=1,hold=null,running=true,last=0,debt=0,visc=10,sten=1,wasFull=false,slowAvg=4,simAcc=0,realAcc=0;
+let MG2=0,LP=null,dimg=null,sim=null,dpr=1,px=1,hold=null,running=true,last=0,debt=0,visc=1,sten=1,wasFull=false,slowAvg=4,simAcc=0,realAcc=0;
 const props=()=>({rhoL:1000,rhoG:1.2,muL:1e-3*visc,muG:1.8e-5,sigma:0.072*sten,gy:-9.81});
 function pool(depth){const s=sim;s.U.fill(0);s.V.fill(0);s.phi.fill(0);s.VF.fill(0);s.D.fill(0);
   for(let J=0;J<s.ny;J++)for(let I=0;I<s.nx;I++)s.VF[s.c(I,J)]=Math.min(1,Math.max(0,(depth-J*s.h)/s.h));s.reconstruct()}
@@ -750,7 +750,7 @@ function addBubble(cxm,cym,Rm){const s=sim,h=s.h,cx=cxm/h,cy=cym/h,R=Rm/h;
   s.reconstruct()}
 ov.addEventListener('pointerup',release);ov.addEventListener('pointercancel',release);
 const vs=document.getElementById('visc'),ts=document.getElementById('sten'),vo=document.getElementById('viscv'),to=document.getElementById('stenv');
-const upd=()=>{visc=Math.round(Math.pow(10,+vs.value/50));sten=(+ts.value)/100;vo.textContent=visc+'× water';to.textContent=sten===0?'off':sten.toFixed(1)+'× water';
+const upd=()=>{visc=+Math.pow(10,+vs.value/50-1).toPrecision(2);sten=(+ts.value)/100;vo.textContent=visc+'× water';to.textContent=sten===0?'off':sten.toFixed(1)+'× water';
   if(sim){sim.muL=1e-3*visc;sim.sigma=0.072*sten}};
 vs.oninput=upd;ts.oninput=upd;upd();
 let rw=0,rh=0;new ResizeObserver(()=>{const w=ov.clientWidth,hh=ov.clientHeight;if(Math.abs(w-rw)>40||Math.abs(hh-rh)>40){rw=w;rh=hh;make()}}).observe(ov);
