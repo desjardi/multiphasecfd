@@ -21,3 +21,5 @@ To update the site, edit the files, commit, and push to `main`; GitHub Pages rep
 `.nojekyll` tells GitHub Pages to serve the files as they are, without running Jekyll.
 
 `gallery.html` only redirects the old site's `/gallery` address to Research.
+
+Visits are counted with GoatCounter (no cookies, no personal data): one script tag at the end of each page; the dashboard is at https://desjardi.goatcounter.com. Make a splash also reports a few interactions as events, each at most once per visit.

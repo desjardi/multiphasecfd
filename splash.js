@@ -729,17 +729,19 @@ function draw(){
 }
 const fill=()=>sim.liquidVolume()/(sim.nx*sim.ny);
 const radius=()=>Math.min(DRIP,H*Math.sqrt(0.0004+0.006*(performance.now()-hold.t0)/1000));
+// Visit counts (GoatCounter): each kind of interaction is reported at most once per page view.
+const sent=new Set(),track=(path,title)=>{const g=window.goatcounter;if(sent.has(path)||!g||!g.count)return;sent.add(path);g.count({path,title,event:true})};
 function toSim(e){const b=ov.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*sim.W,y:H-(e.clientY-b.top)/b.height*H}}
-ov.addEventListener('pointerdown',e=>{const q=toSim(e),gas=inLiquid(q.x,q.y);if(!gas&&fill()>0.55)return;ov.setPointerCapture(e.pointerId);
+ov.addEventListener('pointerdown',e=>{if(!sim)return;const q=toSim(e),gas=inLiquid(q.x,q.y);if(!gas&&fill()>0.55)return;ov.setPointerCapture(e.pointerId);
   hold={gas,x:q.x,y:q.y,t0:performance.now(),hist:[[performance.now(),q.x,q.y]]};hint.style.opacity=0});
-ov.addEventListener('pointermove',e=>{if(!hold)return;const q=toSim(e),t=performance.now();hold.x=q.x;hold.y=q.y;hold.hist.push([t,q.x,q.y]);while(hold.hist.length>2&&t-hold.hist[0][0]>80)hold.hist.shift()});
+ov.addEventListener('pointermove',e=>{if(!hold||!sim)return;const q=toSim(e),t=performance.now();hold.x=q.x;hold.y=q.y;hold.hist.push([t,q.x,q.y]);while(hold.hist.length>2&&t-hold.hist[0][0]>80)hold.hist.shift()});
 // Liquid gathers at the pointer while it is held and drips off once the drop reaches DRIP;
 // releasing the pointer lets go of whatever is gathered. Drop size is prescribed, not physical.
 const DRIP=0.006,MINR=0.0025;
 function drip(){const R=radius(),h=hold.hist,a=h[0],b=h[h.length-1],dt=(b[0]-a[0])/1000;
   let vx=0,vy=0;if(dt>0.01&&performance.now()-b[0]<80){vx=(b[1]-a[1])/dt*slowAvg;vy=(b[2]-a[2])/dt*slowAvg;const m=Math.hypot(vx,vy),cap=1.2;if(m>cap){vx*=cap/m;vy*=cap/m}}
   const x=Math.min(Math.max(hold.x,R+sim.h),sim.W-R-sim.h),y=Math.min(Math.max(hold.y,R+sim.h),H-R-sim.h);
-  if(hold.gas){if(inLiquid(hold.x,hold.y))addBubble(x,y,R)}else addDisc(x,y,R,vx,vy);hold.t0=performance.now()}
+  if(hold.gas){if(inLiquid(hold.x,hold.y)){addBubble(x,y,R);track('splash-bubble','Made a bubble')}}else{addDisc(x,y,R,vx,vy);track('splash-drop','Dropped water')}hold.t0=performance.now()}
 const release=()=>{if(!hold)return;if(radius()>=MINR&&(hold.gas||fill()<=0.55))drip();hold=null};
 // Pressing inside the liquid grows a bubble the same way: it gathers at the pointer and lets go at DRIP.
 // The carved-out water is removed: the bubble takes its place.
@@ -770,12 +772,12 @@ if(tb&&'DeviceOrientationEvent' in window&&matchMedia('(pointer: coarse)').match
  tb.addEventListener('click',async()=>{if(on)return stop();
   try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')return label('Motion access was not allowed','false')}
   catch(err){return label('Motion access was not allowed','false')}
-  on=true;seen=false;addEventListener('deviceorientation',onTilt);label('Tilt is on: tap to stop','true');
+  on=true;seen=false;addEventListener('deviceorientation',onTilt);label('Tilt is on: tap to stop','true');track('splash-tilt','Turned on tilt');
   setTimeout(()=>{if(on&&!seen){stop();label('No tilt sensor found','false')}},1500)})}
 const vs=document.getElementById('visc'),ts=document.getElementById('sten'),vo=document.getElementById('viscv'),to=document.getElementById('stenv');
 const upd=()=>{visc=+Math.pow(10,+vs.value/50-1).toPrecision(2);sten=(+ts.value)/100;vo.textContent=visc+'× water';to.textContent=sten===0?'off':sten.toFixed(1)+'× water';
   if(sim){sim.muL=1e-3*visc;sim.sigma=0.072*sten}};
-vs.oninput=upd;ts.oninput=upd;upd();
+vs.oninput=()=>{upd();track('splash-viscosity','Changed viscosity')};ts.oninput=()=>{upd();track('splash-surface-tension','Changed surface tension')};upd();
 let rw=0,rh=0;new ResizeObserver(()=>{const w=ov.clientWidth,hh=ov.clientHeight;if(Math.abs(w-rw)>40||Math.abs(hh-rh)>40){rw=w;rh=hh;make()}}).observe(ov);
 new IntersectionObserver(es=>{running=es[0].isIntersecting}).observe(ov);
 const TARGET=4,BUDGET=11,FADE=1.5;
@@ -787,7 +789,7 @@ function loop(t){const real=Math.min(0.05,(t-last)/1000||0.016);last=t;
     if(hold){if(!hold.gas&&fill()>0.55)hold.t0=performance.now();else if(radius()>=DRIP)drip()}
     realAcc+=real;simAcc+=adv;if(realAcc>0.5){const f=realAcc/Math.max(simAcc,1e-9);slowAvg=f;slowEl.textContent='Slow motion: '+Math.round(f)+'× slower than real time';realAcc=0;simAcc=0}
     draw();
-    const full=fill()>0.55;if(full!==wasFull){wasFull=full;if(full){hint.classList.add('full');hint.textContent='The tank is full: press inside the water to make room with bubbles';hint.style.opacity=1}}}
+    const full=fill()>0.55;if(full!==wasFull){wasFull=full;if(full){track('splash-full','Filled the tank');hint.classList.add('full');hint.textContent='The tank is full: press inside the water to make room with bubbles';hint.style.opacity=1}}}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
