@@ -787,7 +787,7 @@ function loop(t){const real=Math.min(0.05,(t-last)/1000||0.016);last=t;
     if(hold){if(!hold.gas&&fill()>0.55)hold.t0=performance.now();else if(radius()>=DRIP)drip()}
     realAcc+=real;simAcc+=adv;if(realAcc>0.5){const f=realAcc/Math.max(simAcc,1e-9);slowAvg=f;slowEl.textContent='Slow motion: '+Math.round(f)+'× slower than real time';realAcc=0;simAcc=0}
     draw();
-    const full=fill()>0.55;if(full!==wasFull){wasFull=full;if(full){hint.textContent='The tank is full: press inside the water to make room with bubbles';hint.style.opacity=1}}}
+    const full=fill()>0.55;if(full!==wasFull){wasFull=full;if(full){hint.classList.add('full');hint.textContent='The tank is full: press inside the water to make room with bubbles';hint.style.opacity=1}}}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
