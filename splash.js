@@ -79,7 +79,7 @@ class TwoPhase {
   constructor(nx, ny, H, p) {
     this.nx = nx; this.ny = ny; this.h = H / ny; this.H = H; this.W = nx * this.h;
     const G = 2; this.G = G; this.NX = nx + 2 * G; this.NY = ny + 2 * G; const N = this.NX * this.NY; this.N = N;
-    this.rhoL = p.rhoL; this.rhoG = p.rhoG; this.muL = p.muL; this.muG = p.muG; this.sigma = p.sigma; this.gy = p.gy;
+    this.rhoL = p.rhoL; this.rhoG = p.rhoG; this.muL = p.muL; this.muG = p.muG; this.sigma = p.sigma; this.gx = p.gx || 0; this.gy = p.gy;
     const AT = p.f32 ? Float32Array : Float64Array, F = () => new AT(N);
     // cell fields
     this.VF = F(); this.D = F(); this.D2 = F();
@@ -570,7 +570,7 @@ class TwoPhase {
       let r = rUo[c] - dt * ih * (this.cmU[c] - this.cmU[c - 1] + this.kmU[c + NX] - this.kmU[c]);
       if (r < rmin) { r = rmin; this.stats.rhoclamp++; }
       this.rU[c] = r;
-      const R = ih * (this.cfU[c] - this.cfU[c - 1] + this.kfU[c + NX] - this.kfU[c]);
+      const R = ih * (this.cfU[c] - this.cfU[c - 1] + this.kfU[c + NX] - this.kfU[c]) + r * this.gx;
       this.U[c] = (rUo[c] * this.Uo[c] + dt * R) / r;
     }
     for (let J = 1; J < ny; J++) for (let I = 0; I < nx; I++) {
@@ -683,7 +683,8 @@ globalThis.TwoPhase = TwoPhase;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),kv=document.getElementById('k'),kctx=kv.getContext('2d'),dyeC=document.createElement('canvas'),dctx=dyeC.getContext('2d'),ov=document.getElementById('o'),octx=ov.getContext('2d'),hint=document.getElementById('hint'),slowEl=document.getElementById('slow');
 const H=0.1,POOL=0.013;
 let MG2=0,LP=null,dimg=null,sim=null,dpr=1,px=1,hold=null,running=true,last=0,debt=0,visc=1,sten=1,wasFull=false,slowAvg=4,simAcc=0,realAcc=0;
-const props=()=>({rhoL:1000,rhoG:1.2,muL:1e-3*visc,muG:1.8e-5,sigma:0.072*sten,gy:-9.81});
+const grav={x:0,y:-9.81};
+const props=()=>({rhoL:1000,rhoG:1.2,muL:1e-3*visc,muG:1.8e-5,sigma:0.072*sten,gx:grav.x,gy:grav.y});
 function pool(depth){const s=sim;s.U.fill(0);s.V.fill(0);s.phi.fill(0);s.VF.fill(0);s.D.fill(0);
   for(let J=0;J<s.ny;J++)for(let I=0;I<s.nx;I++)s.VF[s.c(I,J)]=Math.min(1,Math.max(0,(depth-J*s.h)/s.h));s.reconstruct()}
 function make(){
@@ -749,6 +750,28 @@ function addBubble(cxm,cym,Rm){const s=sim,h=s.h,cx=cxm/h,cy=cym/h,R=Rm/h;
     if(n){const c=s.c(I,J),v0=s.VF[c],v=v0*(1-n/64);s.VF[c]=v<1e-8?0:v}}
   s.reconstruct()}
 ov.addEventListener('pointerup',release);ov.addEventListener('pointercancel',release);
+// iOS: keep a long press from turning into text selection, the callout menu or the magnifier.
+for(const t of ['touchstart','touchmove'])ov.addEventListener(t,e=>e.preventDefault(),{passive:false});
+ov.addEventListener('contextmenu',e=>e.preventDefault());
+// Tilt (phones and tablets, opt-in): gravity follows the way the device is held. The part of gravity
+// that lies in the screen plane drives the flow, so a device lying flat leaves the water weightless.
+// beta/gamma give gravity in device axes; the screen angle turns it into screen axes. iOS asks permission.
+const tb=document.getElementById('tilt');
+if(tb&&'DeviceOrientationEvent' in window&&matchMedia('(pointer: coarse)').matches){
+ let on=false,seen=false;tb.hidden=false;
+ const setG=(x,y)=>{grav.x=x;grav.y=y;if(sim){sim.gx=x;sim.gy=y}};
+ const onTilt=e=>{if(e.beta==null||e.gamma==null)return;seen=true;
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,dx=Math.cos(b)*Math.sin(g),dy=-Math.sin(b);
+  const a=(typeof window.orientation==='number'?window.orientation:(screen.orientation&&screen.orientation.angle)||0)*Math.PI/180;
+  const sx=dx*Math.cos(a)-dy*Math.sin(a),sy=dx*Math.sin(a)+dy*Math.cos(a),k=0.25;
+  setG(grav.x+k*(9.81*sx-grav.x),grav.y+k*(9.81*sy-grav.y))};
+ const label=(t,p)=>{tb.textContent=t;tb.setAttribute('aria-pressed',p)};
+ const stop=()=>{on=false;removeEventListener('deviceorientation',onTilt);setG(0,-9.81);label('Tilt to steer gravity','false')};
+ tb.addEventListener('click',async()=>{if(on)return stop();
+  try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted')return label('Motion access was not allowed','false')}
+  catch(err){return label('Motion access was not allowed','false')}
+  on=true;seen=false;addEventListener('deviceorientation',onTilt);label('Tilt is on: tap to stop','true');
+  setTimeout(()=>{if(on&&!seen){stop();label('No tilt sensor found','false')}},1500)})}
 const vs=document.getElementById('visc'),ts=document.getElementById('sten'),vo=document.getElementById('viscv'),to=document.getElementById('stenv');
 const upd=()=>{visc=+Math.pow(10,+vs.value/50-1).toPrecision(2);sten=(+ts.value)/100;vo.textContent=visc+'× water';to.textContent=sten===0?'off':sten.toFixed(1)+'× water';
   if(sim){sim.muL=1e-3*visc;sim.sigma=0.072*sten}};

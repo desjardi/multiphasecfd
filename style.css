@@ -163,3 +163,8 @@ footer{margin-top:auto}
 .ttext .sub{margin-top:24px;font-size:19px}
 .keyp li{font-size:14px;padding:8px 0}
 .more{margin-top:14px}
+.tank,.tank *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:pointer}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn[hidden]{display:none}
+@media(max-width:560px){.ctrls{grid-template-columns:max-content minmax(0,1fr) max-content;width:100%}}
