@@ -24,4 +24,6 @@ The `CNAME` file tells GitHub Pages to serve the site at www.multiphasecfd.com. 
 
 `gallery.html` only redirects the old site's `/gallery` address to Research.
 
+`ligament.html` and `ligament.js` compare how three methods break a stretched ligament (standard VOF, adaptive reconstruction, adaptive reconstruction with a sub-grid breakup model), in three synced 3D views built with three.js. The shapes are a placeholder generated from simple rules, so the page is unlisted (not in the menu or sitemap, `noindex`). To use real results, replace `state()` and `buildLiquid()` in `ligament.js` with interface surfaces exported from NGA2 for each method, mesh and pull step, then remove the placeholder note and `noindex`, and add the page to the menu and sitemap.
+
 Visits are counted with GoatCounter (no cookies, no personal data): one script tag at the end of each page; the dashboard is at https://desjardi.goatcounter.com. Make a splash also reports a few interactions as events, each at most once per visit.

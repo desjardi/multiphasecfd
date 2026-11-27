@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breaking a ligament · Computational ThermoFluids Lab</title>
+<meta name="description" content="Pull a drop into a ligament and compare how three numerical approaches break it: at the mesh scale, never, or at the physical scale.">
+<!-- Unlisted while the shapes are a placeholder: not in the menu or sitemap, and kept out of search results. -->
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div class="in">
+  <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
+  <nav aria-label="Main"><a href="research.html">Research</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="splash.html">Make a splash</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<section class="pagehead"><div class="in"><h1>Breaking a ligament</h1><p>Pull a drop into a ligament and watch the thread between its two ends thin. When and how the thread breaks depends on the numerical method, not only on the physics. Change the mesh to see which breakup moves with the grid. Drag any view to turn the ligament around.</p></div></section>
+<div class="in lig">
+  <p class="ph">Placeholder: these shapes follow simple rules chosen to show the three behaviors. They are not simulation results; NGA2 simulations will replace them.</p>
+  <div class="ligctrls">
+    <div class="ctrls"><label for="pull">Pull</label><input id="pull" type="range" min="0" max="1000" value="0"><output id="pullv" for="pull"></output></div>
+    <div class="meshctl"><span id="meshlbl">Mesh</span>
+      <div class="seg" role="group" aria-labelledby="meshlbl"><button class="btn" type="button" data-n="4" aria-pressed="false">Coarse</button><button class="btn" type="button" data-n="8" aria-pressed="true">Medium</button><button class="btn" type="button" data-n="16" aria-pressed="false">Fine</button></div>
+      <span class="mv" id="meshv">cell size R₀/8</span>
+    </div>
+  </div>
+  <div class="ligviews" id="views">
+    <figure><figcaption><b>Standard VOF</b>Breaks when the thread is one cell wide</figcaption><canvas aria-label="Ligament with standard volume-of-fluid reconstruction"></canvas><p class="ro"></p></figure>
+    <figure><figcaption><b>Adaptive reconstruction</b>Thins below the mesh, never breaks</figcaption><canvas aria-label="Ligament with adaptive interface reconstruction"></canvas><p class="ro"></p></figure>
+    <figure><figcaption><b>Adaptive + sub-grid model</b>Breaks at a physical size, on any mesh</figcaption><canvas aria-label="Ligament with adaptive reconstruction and a sub-grid breakup model"></canvas><p class="ro"></p></figure>
+  </div>
+  <p class="note">Sizes are in units of R₀, the radius of the drop before pulling. The grid drawn through the middle of each ligament shows the mesh cells.</p>
+</div>
+<footer><div class="in">
+  © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
+</div></footer>
+<script type="module" src="ligament.js"></script>
+<script src="site.js"></script>
+<script data-goatcounter="https://desjardi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

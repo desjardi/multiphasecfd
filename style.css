@@ -180,3 +180,18 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 .teaser .go{font-weight:600}
 .teaser:hover .go{color:var(--red)}
 @media(max-width:560px){.teaser{grid-template-columns:110px minmax(0,1fr);gap:16px}}
+.code a+a{margin-top:0}
+/* Breaking a ligament (ligament.html) */
+.lig .ph{border-left:3px solid var(--red);padding:6px 12px;background:var(--paper);font-size:15px;margin:8px 0 0}
+.ligctrls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;margin:18px 0}
+.meshctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:15px}
+.seg{display:inline-flex}.seg .btn{min-height:38px;padding:0 14px;border-radius:0}.seg .btn+.btn{margin-left:-1.5px}
+.meshctl .mv{color:var(--mute);font-variant-numeric:tabular-nums}
+.ligviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ligviews figure{margin:0;min-width:0}
+.ligviews figcaption{font-size:14px;color:var(--mute);min-height:3.2em;line-height:1.35}
+.ligviews figcaption b{display:block;color:var(--ink);font:700 20px "Barlow Condensed",sans-serif}
+.ligviews canvas{display:block;width:100%;height:min(62vh,560px);background:var(--paper);border:1px solid var(--rule);cursor:grab}
+.ligviews .ro{font-size:13px;color:var(--mute);margin:6px 0 0;min-height:2.8em;line-height:1.35;font-variant-numeric:tabular-nums}
+.lig .note{font-size:14px;color:var(--mute);margin:14px 0 48px}
+@media(max-width:560px){.ligviews{gap:6px}.ligviews figcaption b{font-size:16px}.ligviews figcaption{font-size:12px}.ligviews .ro{font-size:11px}}
