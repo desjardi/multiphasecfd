@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research · CTFLab</title>
-<meta name="description" content="Research areas of the Computational ThermoFluids Lab.">
+<meta name="description" content="Research themes of the Computational ThermoFluids Lab: atomization, high-speed multiphase flows, and multiphysics multiphase flows.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Computational ThermoFluids Lab">
 <meta property="og:title" content="Research · CTFLab">
-<meta property="og:description" content="Research areas of the Computational ThermoFluids Lab.">
+<meta property="og:description" content="Research themes of the Computational ThermoFluids Lab: atomization, high-speed multiphase flows, and multiphysics multiphase flows.">
 <meta property="og:url" content="https://www.multiphasecfd.com/research.html">
 <meta property="og:image" content="https://www.multiphasecfd.com/media/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -24,20 +24,13 @@
 <body>
 <header><div class="in">
   <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
-  <nav aria-label="Main"><a href="research.html" aria-current=page>Research</a><a href="gallery.html">Gallery</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="splash.html">Make a splash</a><a href="index.html#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="research.html" aria-current=page>Research</a><a href="gallery.html">Gallery</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="splash.html">Make a splash</a><a href="contact.html">Contact</a></nav>
 </div></header>
-<section class="pagehead"><div class="in"><h1>Research</h1><p>We build predictive simulation tools for liquid–gas and gas–particle flows, and the numerical methods underneath them.</p></div></section>
-<section class="band" id="research" style="padding-top:8px"><div class="in">
-    <div class="topics">
-    <article id="atomization-and-sprays"><h3>Atomization and sprays</h3><p>Interface-resolved simulations of liquid jets, sheets, and films breaking into droplets, from inside the injector through the dense spray, with drop statistics compared to measurements.</p><ul><li>Air-blast, pressure-swirl, and coaxial atomizers</li><li>Liquid jets in subsonic and supersonic crossflow</li><li>Non-Newtonian and viscoelastic liquids</li></ul></article>
-    <article id="sub-grid-models-for-break-up"><h3>Sub-grid models for break-up</h3><p>Closures that carry liquid structures thinner than the mesh, so spray simulations predict break-up without resolving every film and ligament.</p><ul><li>Sub-grid ligaments and thin films</li><li>Film perforation and bag break-up</li><li>Break-up models bridging resolved and Lagrangian drops</li></ul></article>
-    <article id="interface-numerics"><h3>Interface numerics</h3><p>Geometric volume-of-fluid methods that conserve mass and momentum by construction and stay robust on any mesh.</p><ul><li>Two-plane and paraboloid interface reconstructions</li><li>Machine-learned reconstruction</li><li>Fully conservative transport schemes</li></ul></article>
-    <article id="evaporation-and-cavitation"><h3>Evaporation and cavitation</h3><p>Phase change at resolved interfaces: droplets vaporizing in turbulence, and vapor cavities forming and collapsing in liquids.</p></article>
-    <article id="compressible-multiphase-flows"><h3>Compressible multiphase flows</h3><p>All-Mach, low-dissipation methods for liquid–gas flows with shocks, applied to high-speed droplet aerobreakup and the surface damage it causes.</p></article>
-    <article id="particle-laden-turbulence"><h3>Particle-laden turbulence</h3><p>Euler–Lagrange and Euler–Euler methods for gas–particle flows, from dilute suspensions to strongly coupled regimes such as cluster-induced turbulence.</p></article>
-    <article class="span" id="complex-geometry-and-high-performance-computing"><h3>Complex geometry and high-performance computing</h3><p>Real injectors and devices at full scale: immersed boundaries for complex geometry, adaptive mesh refinement to concentrate resolution where interfaces are, and GPU implementations that run on today's largest supercomputers.</p></article>
-  </div>
-</div></section>
+<section class="pagehead"><div class="in"><h1>Research</h1><p>We develop numerical methods, models, and simulation tools for multiphase and multiphysics flows, from the physics of a single interface to complete devices.</p></div></section>
+<section class="band" style="padding-top:8px"><div class="in"><figure class="lead"><img src="media/research/wing.jpg" alt="Wall-modeled large-eddy simulation of flow over a wing" loading="lazy"><figcaption>Wall-modeled large-eddy simulation of the flow over a wing, showing the vortical structures of the separated wake.</figcaption></figure></div></section>
+<section class="band theme" id="atomization"><div class="in"><div class="ttext"><h2>Adaptive multiscale modeling of atomization</h2><p>Atomization spans scales from the nozzle to micron-sized droplets. We capture the liquid–gas interface sharply where the mesh resolves it, adapt its representation as sheets and ligaments thin, and hand the unresolved breakup to sub-grid models, so that spray formation can be predicted in real injector geometries.</p></div><div class="tmedia"><figure><video class="vid" src="media/research/airblast-near.mp4" poster="media/research/airblast-near.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Air-blast atomization: the liquid jet tears into sheets, ligaments, and drops. Backlit rendering of the simulated interface."></video><figcaption>Air-blast atomization: the liquid jet tears into sheets, ligaments, and drops. Backlit rendering of the simulated interface.</figcaption></figure><figure><video class="vid" src="media/research/simplex.mp4" poster="media/research/simplex.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pressure-swirl spray from a simplex atomizer."></video><figcaption>Pressure-swirl spray from a simplex atomizer.</figcaption></figure><figure class="wide"><video class="vid" src="media/research/airblast-validation.mp4" poster="media/research/airblast-validation.jpg" autoplay muted loop playsinline preload="metadata" aria-label="The air-blast atomizer in a high-speed backlit experiment (left) and in simulation (right)."></video><figcaption>The air-blast atomizer in a high-speed backlit experiment (left) and in simulation (right).</figcaption></figure></div></div></section>
+<section class="band theme" id="high-speed"><div class="in"><div class="ttext"><h2>High-speed multiphase flows</h2><p>When shocks meet liquids and solids, compressibility and the equation of state matter as much as the interface. We develop all-Mach methods for droplet and object fragmentation under shock loading, cavitation, and reacting high-speed flows.</p></div><div class="tmedia"><figure class="wide"><video class="vid" src="media/research/shock-drop.mp4" poster="media/research/shock-drop.jpg" autoplay muted loop playsinline preload="metadata" aria-label="A droplet breaking up behind a shock."></video><figcaption>A droplet breaking up behind a shock.</figcaption></figure></div></div></section>
+<section class="band theme" id="multiphysics"><div class="in"><div class="ttext"><h2>Multiphysics multiphase flows</h2><p>Many multiphase flows of practical interest are coupled to heat transfer, chemistry, or solids. We simulate turbulent particle-laden flows and deposition, spray drying, devolatilization, combustion, non-Newtonian liquids, and thermal protection.</p></div><div class="tmedia"><figure><video class="vid" src="media/research/fluidized-bed.mp4" poster="media/research/fluidized-bed.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Gas–solid fluidized bed."></video><figcaption>Gas–solid fluidized bed.</figcaption></figure><figure><video class="vid" src="media/research/spouted-bed.mp4" poster="media/research/spouted-bed.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Spouted bed."></video><figcaption>Spouted bed.</figcaption></figure></div></div></section>
 <footer><div class="in">
   © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
 </div></footer>

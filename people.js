@@ -10,19 +10,19 @@ const MS=[["Arnav Kalgutkar","Since 2025"],["Nicole Dcunha","Since 2026"]];
 document.getElementById('phd').innerHTML=PHD.map(li).join('');
 document.getElementById('ms').innerHTML=MS.map(li).join('');
 const AL=[
- ["2022–2025","Joseph Giliberto","Ph.D.: Toward predictive simulation of non-Newtonian spray atomization",""],
+ ["2022–2025","Joseph Giliberto","Ph.D.: Toward predictive simulation of non-Newtonian spray atomization","Institute for Defense Analyses"],
  ["2018–2024","Austin Han","Ph.D.: Numerical modeling for mesh-independent simulations of spray atomization","Argonne National Laboratory"],
  ["2022–2023","Fabien Evrard","Postdoc, Marie Skłodowska-Curie Fellow","Faculty, UIUC"],
- ["2016–2022","Lam Vu","Ph.D.: Multi-scale modeling and control of liquid–gas flows with a focus on spray atomization",""],
+ ["2016–2022","Lam Vu","Ph.D.: Multi-scale modeling and control of liquid–gas flows with a focus on spray atomization","The Aerospace Corporation"],
  ["2016–2021","Michael Kuhn","Ph.D.: Simulating atomization in compressible environments through a novel all-Mach multiphase algorithm","NREL"],
  ["2016–2021","Joshua McCraney","Ph.D.: Capillarity: draining and surface vibrations",""],
  ["2014–2020","Robert Chiodi","Ph.D.: Advancement of numerical methods for simulating primary atomization","Los Alamos National Laboratory"],
- ["2017–2019","Mahesh Natarajan","Postdoc","NREL"],
+ ["2017–2019","Mahesh Natarajan","Postdoc","Lawrence Berkeley National Laboratory"],
  ["2014–2018","Ravi Patel","Ph.D.: Mesoscale simulation and analysis of particle-laden flows","Sandia National Laboratories"],
  ["2014–2018","Sheng Wang","Ph.D.: Towards large-scale simulations of two-phase flows with moving contact lines",""],
  ["2012–2018","John A. Palmore Jr.","Ph.D.: Numerical framework for simulating multiphase flows with phase change","Faculty, University of Washington"],
  ["2012–2017","M. Houssem Kasbaoui","Ph.D.: Clustering of heavy inertial aerosols in sheared flows","Faculty, Arizona State University"],
- ["2014–2016","Peter Ireland","Postdoc",""],
+ ["2014–2016","Peter Ireland","Postdoc","WindESCo"],
  ["2014–2015","Gilou Agbaglah","Postdoc","Faculty, Wayne State University"],
  ["2013–2015","Sunil Arolla","Postdoc","Faculty, IIT Palakkad"],
  ["2010–2014","Jeremy McCaslin","Ph.D.: Development and application of numerical methods for interfacial dynamics in turbulent liquid–gas flows","ANSYS"],
