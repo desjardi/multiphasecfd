@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crack it · Computational ThermoFluids Lab</title>
+<meta name="description" content="Fire a steel ball from a slingshot at a hanging disk of glass, acrylic or jelly, and watch it crack, swing, wobble and tear in a peridynamic simulation running in your browser.">
+<!-- Unlisted while it is reviewed: not in the menu or sitemap, and kept out of search results. -->
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header><div class="in">
+  <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
+  <nav aria-label="Main"><a href="research.html">Research</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="splash.html">Make a splash</a><a href="contact.html">Contact</a></nav>
+</div></header>
+<section class="pagehead"><div class="in"><h1>Crack it</h1><p>Press anywhere to place a little slingshot, pull back and let go to fire a steel ball at a disk hanging on two wires; the dotted line shows the ball’s path under gravity. Hit glass hard enough and time slows into bullet time while cracks start, race and branch; then the pieces fly off and fall, the ball bounces away, and what is left swings on its wires. Try jelly too: it wobbles, sags and tears.</p></div></section>
+<div class="tank crack"><canvas id="cv" aria-label="Interactive fracture simulation: press, pull back and release to fire a steel ball at the pane"></canvas><div class="hint" id="hint"></div><div class="slow" id="slow"></div><div class="stat" id="stat"></div></div>
+<div class="in splashbar crackbar">
+  <div class="opts">
+    <div class="opt"><span id="mtl">Material</span><div class="seg" role="group" aria-labelledby="mtl"><button class="btn" type="button" data-mat="glass" aria-pressed="true">Glass</button><button class="btn" type="button" data-mat="acrylic" aria-pressed="false">Acrylic</button><button class="btn" type="button" data-mat="jelly" aria-pressed="false">Jelly</button></div></div>
+    <button class="btn" id="reset" type="button">Reset</button>
+  </div>
+  <p class="note">A real computation, not an animation, running in your browser. The disk is a peridynamic solid: every point is bonded to its neighbors within a short reach, and a bond stretched past its limit breaks for good, so a crack is just a line of broken bonds. Colors show the stresses: blue where the disk is squeezed, orange where it is stretched; broken bonds show dark. Glass and acrylic run on two clocks: the ball, the swinging disk and the falling pieces are rigid bodies under gravity, played 15 times slower than real time, and when the ball strikes fast enough to break bonds (about 5 m/s for glass, 18 for acrylic) time drops into bullet time, about 100,000 times slower, while the impact is computed point by point. Jelly is soft enough, its waves crossing the disk in about a hundredth of a second, to be computed point by point all the time. The disk is 2.8 cm across, about 2,500 points half a millimeter apart, computed in two dimensions (plane strain) with a peridynamic model similar to the one our lab uses for solids, from each material’s stiffness, density and fracture toughness.</p>
+</div>
+<footer><div class="in">
+  © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
+</div></footer>
+<script src="crack.js"></script>
+<script src="site.js"></script>
+<script data-goatcounter="https://desjardi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

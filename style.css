@@ -198,3 +198,11 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 @media(max-width:560px){.ligviews{column-gap:6px}.ligviews figcaption b{font-size:16px}.ligviews figcaption{font-size:12px}.ligviews .ro{font-size:11px}}
 /* 404 page */
 .nf{padding-top:clamp(16px,3vw,32px)}.nf .guess{font-size:21px;margin:0 0 22px}
+/* Crack it */
+.tank.crack #cv{touch-action:none;cursor:crosshair}
+.tank .stat{position:absolute;left:max(5vw,16px);bottom:12px;font:500 14px Barlow,sans-serif;color:var(--mute);pointer-events:none;font-variant-numeric:tabular-nums}
+.crackbar{flex-direction:column;align-items:stretch}
+.crackbar .opts{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.crackbar .opt{display:flex;align-items:center;gap:10px;font-size:15px}
+@media(max-width:560px){.crackbar .opt{width:100%;justify-content:space-between}.crackbar .seg .btn{padding:0 10px}}
+@media(max-width:560px){.tank.crack .slow{top:auto;bottom:34px}}
