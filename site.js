@@ -6,8 +6,8 @@ for(const im of document.querySelectorAll('.av img')){const f=()=>{if(!im.datase
 // Contact email: read from contact.json, which lives only in the repo and is never generated.
 const em=document.getElementById('email');
 if(em)fetch('contact.json').then(r=>r.json()).then(c=>{if(c.email){em.innerHTML=`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`;em.parentNode.hidden=false}}).catch(()=>{});
-// Videos play only while visible, and stay still with reduced motion.
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Videos play only while visible, and stay still with reduced motion or data saver on.
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData);
 const vids=[...document.querySelectorAll('video.vid')];
 if(still){vids.forEach(v=>{v.removeAttribute('autoplay');v.pause()})}
 else{

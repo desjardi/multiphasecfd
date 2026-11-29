@@ -15,6 +15,7 @@ Every page shares `style.css` and `site.js`. The header, navigation and footer a
 - Relevant papers on Research: the `data-dois` attribute of each section's list in `research.html` (DOIs that exist in `publications.js`).
 - Alumni placements on Contact: generated from the last column of `AL` in `people.js`.
 - Research media: one `<figure>` per section in `research.html`; clips live in `media/research/` (H.264 MP4 plus a poster JPEG each).
+- Hero video: `media/hero.mp4` (720 px wide) for larger screens and `media/hero-phone.mp4` (540 px, about a third of the size) for screens up to 600 px wide. If the clip changes, re-encode both; the phone version came from `ffmpeg -i media/hero.mp4 -vf scale=540:-2:flags=lanczos -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -an -movflags +faststart media/hero-phone.mp4`. Videos stay still for visitors who ask for reduced motion or have data saver on.
 
 To update the site, edit the files, commit, and push to `main`; GitHub Pages republishes within a minute or two.
 
@@ -23,6 +24,8 @@ The `CNAME` file tells GitHub Pages to serve the site at www.multiphasecfd.com. 
 `.nojekyll` tells GitHub Pages to serve the files as they are, without running Jekyll.
 
 `gallery.html` only redirects the old site's `/gallery` address to Research.
+
+`404.html` is what GitHub Pages shows for any address that has no page, so its links all start with `/`. It suggests the page the address most likely meant (for example People for `/team`) and records the visit in GoatCounter as `404/<address>`, which shows which old links people still follow.
 
 `ligament.html` and `ligament.js` compare how three methods break a stretched ligament (standard VOF, adaptive reconstruction, adaptive reconstruction with a sub-grid breakup model), in three synced 3D views built with three.js. The shapes are a placeholder generated from simple rules, so the page is unlisted (not in the menu or sitemap, `noindex`). To use real results, replace `state()` and `buildLiquid()` in `ligament.js` with interface surfaces exported from NGA2 for each method, mesh and pull step, then remove the placeholder note and `noindex`, and add the page to the menu and sitemap.
 

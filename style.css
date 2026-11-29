@@ -196,3 +196,5 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 .ligviews .ro{font-size:13px;color:var(--mute);margin:0;line-height:1.35;font-variant-numeric:tabular-nums}
 .lig .note{font-size:14px;color:var(--mute);margin:14px 0 48px}
 @media(max-width:560px){.ligviews{column-gap:6px}.ligviews figcaption b{font-size:16px}.ligviews figcaption{font-size:12px}.ligviews .ro{font-size:11px}}
+/* 404 page */
+.nf{padding-top:clamp(16px,3vw,32px)}.nf .guess{font-size:21px;margin:0 0 22px}

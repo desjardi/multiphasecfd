@@ -35,7 +35,10 @@
       <div class="btns"><a class="btn pri" href="codes.html">Get our codes</a><a class="btn" href="research.html">See the research</a></div>
     </div>
     <div class="reel">
-      <video class="vid" src="media/hero.mp4" poster="media/hero.jpg" autoplay muted loop playsinline preload="auto" aria-label="Simulated air-blast atomization: liquid from the central nozzle is torn into droplets"></video>
+      <video class="vid" poster="media/hero.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Simulated air-blast atomization: liquid from the central nozzle is torn into droplets">
+        <source src="media/hero-phone.mp4" media="(max-width: 600px)" type="video/mp4">
+        <source src="media/hero.mp4" type="video/mp4">
+      </video>
       <p class="cap">Simulated air-blast atomization: liquid leaving the central nozzle is torn into droplets by the surrounding high-speed gas.</p>
     </div>
   </div>

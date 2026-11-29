@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Computational ThermoFluids Lab</title>
+<meta name="robots" content="noindex">
+<!-- GitHub Pages serves this file for any missing address, at that address: every link here starts with / -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header><div class="in">
+  <a class="lab" href="/">Computational ThermoFluids Lab</a>
+  <nav aria-label="Main"><a href="/research.html">Research</a><a href="/codes.html">Codes</a><a href="/people.html">People</a><a href="/publications.html">Publications</a><a href="/splash.html">Make a splash</a><a href="/contact.html">Contact</a></nav>
+</div></header>
+<section class="pagehead"><div class="in"><h1>Page not found</h1><p>No page on this site has that address. It may come from a link to the lab’s old website.</p></div></section>
+<section class="band nf"><div class="in">
+  <p class="guess" id="guess" hidden></p>
+  <div class="btns"><a class="btn pri" href="/">Home</a><a class="btn" href="/research.html">Research</a><a class="btn" href="/publications.html">Publications</a><a class="btn" href="/people.html">People</a></div>
+</div></section>
+<footer><div class="in">
+  © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
+</div></footer>
+<script>
+// Suggest the page an old or mistyped address most likely meant.
+{
+  const PAGES = [
+    [/team|people|member|student|alum|group|bio|desjardins/, '/people.html', 'People'],
+    [/pub|paper|article|cv/, '/publications.html', 'Publications'],
+    [/code|software|nga|download|github|irl/, '/codes.html', 'Codes'],
+    [/contact|join|position|opening|apply|prospective/, '/contact.html', 'Contact'],
+    [/splash|game|play|sandbox/, '/splash.html', 'Make a splash'],
+    [/research|project|gallery|video|movie|spray|atomi|multiphase|simulation/, '/research.html', 'Research'],
+  ];
+  const path = decodeURIComponent(location.pathname).toLowerCase();
+  const hit = PAGES.find(([re]) => re.test(path));
+  const g = document.getElementById('guess');
+  if (hit) { g.innerHTML = `Looking for <a href="${hit[1]}">${hit[2]}</a>?`; g.hidden = false; }
+}
+// Count misses as "404/<address>" in GoatCounter, to see which old links people still follow.
+window.goatcounter = {path: p => '404' + p};
+</script>
+<script data-goatcounter="https://desjardi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
