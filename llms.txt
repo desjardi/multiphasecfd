@@ -1,0 +1,44 @@
+# Computational ThermoFluids Lab
+
+> Research group at Cornell University, led by Prof. Olivier Desjardins in the Sibley School of Mechanical and Aerospace Engineering. The lab develops numerical methods and open-source software, chiefly the NGA2 flow solver, for predictive simulation of turbulent multiphase flows.
+
+The lab builds high-fidelity simulation tools for turbulent multiphase and multiphysics flows: atomizing jets and sprays, shock-driven droplet breakup, and particle-laden turbulence, with non-Newtonian liquids, combustion, phase change, and fluid–structure interaction. Its methods are designed around discrete conservation of mass, momentum, and energy and low numerical dissipation. They capture liquid–gas interfaces sharply with geometric volume of fluid, hand off to sub-grid models where the smallest scales cannot be resolved, and run on leadership-class supercomputers.
+
+The research is supported by the Department of Defense, the Department of Energy, the National Science Foundation, NASA, and industry partners.
+
+## Lab website
+
+- [Research](https://www.multiphasecfd.com/research.html): the three research areas (adaptive multiscale modeling of atomization, high-speed multiphase flows, multiphysics multiphase flows), with simulations and relevant papers
+- [Codes](https://www.multiphasecfd.com/codes.html): NGA2 (flow solver, MIT license) and IRL (Interface Reconstruction Library, MPL 2.0)
+- [Publications](https://www.multiphasecfd.com/publications.html): all refereed journal articles and book chapters since 2007, with DOIs
+- [People](https://www.multiphasecfd.com/people.html): current members and alumni, with where alumni went
+- [Contact](https://www.multiphasecfd.com/contact.html): office address, and how prospective Ph.D. students, Cornell students, postdocs, and researchers in industry and academia can get in touch
+
+## NGA2
+
+NGA2 is the lab's open-source, object-oriented solver for variable-density, multiphase, reacting turbulent flows, from LES to DNS, written in modern Fortran with MPI. It supports adaptive mesh refinement through AMReX. It ships with more than a hundred ready-to-run examples, from turbulence and atomization to shocks, particle-laden flows, and fluid–structure interaction. To set up a new case, start from the closest example.
+
+- [Repository](https://github.com/desjardi/NGA2): source code and examples
+- [AGENTS.md](https://github.com/desjardi/NGA2/blob/main/AGENTS.md): guide for AI coding agents, with the code layout, how to build and run, an index of the examples by physics, and how to create a new case
+- [Tutorials](https://desjardi.github.io/NGA2/tutorials/): install the dependencies, build an example, and run a first simulation
+- [Citation](https://github.com/desjardi/NGA2/blob/main/CITATION.cff): how to cite NGA2
+
+## Key papers
+
+- [High order conservative finite difference scheme for variable density low Mach number turbulent flows](https://doi.org/10.1016/j.jcp.2008.03.027): Desjardins, Blanquart, Balarac, Pitsch, J. Comput. Phys. 2008; the numerical foundation of NGA and NGA2
+- [Capturing thin structures in VOF simulations with two-plane reconstruction](https://doi.org/10.1016/j.jcp.2024.113453): Han, Chiodi, Desjardins, J. Comput. Phys. 2024; atomization
+- [Sub-grid scale modeling of droplet bag breakup in VOF simulations](https://doi.org/10.1016/j.ijmultiphaseflow.2024.104958): Han, Desjardins, Int. J. Multiphase Flow 2024; atomization
+- [A computational study of a two-fluid atomizing coaxial jet: validation against experimental back-lit imaging and radiography and the influence of gas velocity and contact line model](https://doi.org/10.1016/j.ijmultiphaseflow.2023.104520): Vu et al., Int. J. Multiphase Flow 2023; atomization
+- [An all-Mach, low-dissipation strategy for simulating multiphase flows](https://doi.org/10.1016/j.jcp.2021.110602): Kuhn, Desjardins, J. Comput. Phys. 2021; high-speed flows
+- [Experimentally validated high-fidelity simulations of a liquid jet in supersonic crossflow](https://doi.org/10.1016/j.ijmultiphaseflow.2022.104195): Kuhn, Desjardins, Int. J. Multiphase Flow 2022; high-speed flows
+- [A numerical study of an atomizing jet in a resonant acoustic field](https://doi.org/10.1016/j.ijmultiphaseflow.2023.104522): Kuhn, Desjardins, Int. J. Multiphase Flow 2023; high-speed flows
+- [Numerical investigation and modeling of reacting gas-solid flows in the presence of clusters](https://doi.org/10.1016/j.ces.2014.10.005): Capecelatro, Pepiot, Desjardins, Chem. Eng. Sci. 2015; multiphysics
+- [A volume of fluid framework for interface-resolved simulations of vaporizing liquid-gas flows](https://doi.org/10.1016/j.jcp.2019.108954): Palmore, Desjardins, J. Comput. Phys. 2019; multiphysics
+- [A sharp computational method for simulating multiphase viscoelastic flows](https://doi.org/10.1016/j.jnnfm.2025.105559): Giliberto, Desjardins, J. Non-Newtonian Fluid Mech. 2026; multiphysics
+
+## Optional
+
+- [Make a splash](https://www.multiphasecfd.com/splash.html): an interactive two-phase flow simulation that runs in the browser
+- [IRL repository](https://gitlab.com/robertchiodi/interfacereconstructionlibrary): the Interface Reconstruction Library
+- [Google Scholar](https://scholar.google.com/citations?user=zH5cDo0AAAAJ): Olivier Desjardins's profile and citations
+- [ORCID](https://orcid.org/0000-0001-6477-6658): Olivier Desjardins's ORCID record

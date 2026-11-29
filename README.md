@@ -25,6 +25,8 @@ The `CNAME` file tells GitHub Pages to serve the site at www.multiphasecfd.com. 
 
 `gallery.html` only redirects the old site's `/gallery` address to Research.
 
+`llms.txt` is a plain-text summary of the lab for AI assistants and search tools (format: https://llmstxt.org): what the lab does, the main pages, NGA2 and its agent guide, and the key papers. Update it when the research areas, the relevant papers on Research, or the NGA2 links change.
+
 `404.html` is what GitHub Pages shows for any address that has no page, so its links all start with `/`. It suggests the page the address most likely meant (for example People for `/team`) and records the visit in GoatCounter as `404/<address>`, which shows which old links people still follow.
 
 `ligament.html` and `ligament.js` compare how three methods break a stretched ligament (standard VOF, adaptive reconstruction, adaptive reconstruction with a sub-grid breakup model), in three synced 3D views built with three.js. The shapes are a placeholder generated from simple rules, so the page is unlisted (not in the menu or sitemap, `noindex`). To use real results, replace `state()` and `buildLiquid()` in `ligament.js` with interface surfaces exported from NGA2 for each method, mesh and pull step, then remove the placeholder note and `noindex`, and add the page to the menu and sitemap.
