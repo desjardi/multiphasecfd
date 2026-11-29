@@ -206,3 +206,8 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 .crackbar .opt{display:flex;align-items:center;gap:10px;font-size:15px}
 @media(max-width:560px){.crackbar .opt{width:100%;justify-content:space-between}.crackbar .seg .btn{padding:0 10px}}
 @media(max-width:560px){.tank.crack .slow{top:auto;bottom:34px}}
+/* Fluidize it */
+.tank.fluid #cv{touch-action:none;cursor:crosshair}
+.fctrls{grid-template-columns:max-content minmax(140px,280px) auto}
+.fbtns{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:560px){.fctrls{grid-template-columns:max-content minmax(0,1fr);width:100%}.fctrls output{grid-column:1/-1;white-space:normal}}
