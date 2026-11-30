@@ -100,7 +100,12 @@ document.getElementById('layers').addEventListener('click', () => { sim.postMess
 document.getElementById('reset').addEventListener('click', reset);
 new ResizeObserver(() => { if (W) { layout(); draw(); } }).observe(cv);
 
-// Tilt (phones and tablets, opt-in): gravity follows the way the device is held, as in Make a splash
+// Tilt (phones and tablets, opt-in): gravity follows the way the device is held, as in Make a splash.
+// Only the part of gravity in the screen's plane acts, so tipping the device sideways by an angle pushes
+// sideways by g times its sine however flat it is held, and a device lying flat leaves the particles
+// weightless (the air then lifts them). Scaling it back up to full g instead would make the direction
+// swing wildly when the device is held nearly flat. beta/gamma give gravity in device axes; the screen
+// angle turns it into screen axes. iOS asks permission.
 const tb = document.getElementById('tilt');
 if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches) {
   tb.hidden = false; let on = false, seen = false;
@@ -108,11 +113,10 @@ if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches) {
   const onTilt = e => {
     if (e.beta == null || e.gamma == null) return; seen = true;
     const b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
-    let dx = Math.cos(b) * Math.sin(g), dy = -Math.sin(b);
+    const dx = Math.cos(b) * Math.sin(g), dy = -Math.sin(b);
     const a = (typeof window.orientation === 'number' ? window.orientation : (screen.orientation && screen.orientation.angle) || 0) * Math.PI / 180;
-    const rx = dx * Math.cos(a) + dy * Math.sin(a), ry = -dx * Math.sin(a) + dy * Math.cos(a);
-    const l = Math.hypot(rx, ry) || 1, k = 0.25;
-    gx += (G * rx / l - gx) * k; gy += (G * ry / l - gy) * k; sim.postMessage({t: 'g', gx, gy});
+    const sx = dx * Math.cos(a) - dy * Math.sin(a), sy = dx * Math.sin(a) + dy * Math.cos(a), k = 0.25;
+    gx += (G * sx - gx) * k; gy += (G * sy - gy) * k; sim.postMessage({t: 'g', gx, gy});
   };
   const stop = () => { on = false; removeEventListener('deviceorientation', onTilt); gx = 0; gy = -G; sim.postMessage({t: 'g', gx, gy}); label('Tilt to steer gravity', 'false'); };
   tb.addEventListener('click', async () => {
