@@ -5,18 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluidize it · Computational ThermoFluids Lab</title>
 <meta name="description" content="Blow air up through a bed of glass beads and watch it turn into a bubbling, boiling fluid, in a particle simulation running in your browser.">
-<!-- Unlisted while it is reviewed: not in the menu or sitemap, and kept out of search results. -->
-<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.multiphasecfd.com/fluidize.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Computational ThermoFluids Lab">
+<meta property="og:title" content="Fluidize it · Computational ThermoFluids Lab">
+<meta property="og:description" content="Blow air up through a bed of glass beads and watch it turn into a bubbling, boiling fluid, in a particle simulation running in your browser.">
+<meta property="og:url" content="https://www.multiphasecfd.com/fluidize.html">
+<meta property="og:image" content="https://www.multiphasecfd.com/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <header><div class="in">
   <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
-  <nav aria-label="Main"><a href="research.html">Research</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="splash.html">Make a splash</a><a href="contact.html">Contact</a></nav>
+  <nav aria-label="Main"><a href="research.html">Research</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="demos.html" aria-current=true>Demos</a><a href="contact.html">Contact</a></nav>
 </div></header>
 <section class="pagehead"><div class="in"><h1>Fluidize it</h1><p>Air blows up through a bed of glass beads. Turn it up and, past a certain speed, the air carries the beads’ weight: the bed starts to behave like a boiling liquid, with bubbles of air rising through it and churning the beads. Press and hold anywhere in the column to blow air in from your finger, through a 1 cm opening; its slider sets how hard, up to enough to blast a spout through a packed bed. The two colors show how fast the bed mixes.</p></div></section>
 <div class="tank fluid"><canvas id="cv" aria-label="Interactive fluidized bed: the slider sets the air speed; press and hold in the column to blow air in"></canvas><div class="hint" id="hint">Press and hold to blow air in</div><div class="slow" id="slow"></div></div>

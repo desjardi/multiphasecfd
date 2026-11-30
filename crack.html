@@ -5,18 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crack it · Computational ThermoFluids Lab</title>
 <meta name="description" content="Fire a steel ball from a slingshot at a hanging disk of glass, acrylic or jelly, and watch it crack, swing, wobble and tear in a peridynamic simulation running in your browser.">
-<!-- Unlisted while it is reviewed: not in the menu or sitemap, and kept out of search results. -->
-<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.multiphasecfd.com/crack.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Computational ThermoFluids Lab">
+<meta property="og:title" content="Crack it · Computational ThermoFluids Lab">
+<meta property="og:description" content="Fire a steel ball from a slingshot at a hanging disk of glass, acrylic or jelly, and watch it crack, swing, wobble and tear in a peridynamic simulation running in your browser.">
+<meta property="og:url" content="https://www.multiphasecfd.com/crack.html">
+<meta property="og:image" content="https://www.multiphasecfd.com/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <header><div class="in">
   <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
-  <nav aria-label="Main"><a href="research.html">Research</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="splash.html">Make a splash</a><a href="contact.html">Contact</a></nav>
+  <nav aria-label="Main"><a href="research.html">Research</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="demos.html" aria-current=true>Demos</a><a href="contact.html">Contact</a></nav>
 </div></header>
 <section class="pagehead"><div class="in"><h1>Crack it</h1><p>Press anywhere to place a little slingshot, pull back and let go to fire a steel ball at a disk hanging on two wires; the dotted line shows the ball’s path under gravity. Watch the cracks start, race and branch, the pieces tumble against each other and fall, and what is left swing on its wires. Try the tough disk, and jelly: it wobbles, sags and tears.</p></div></section>
 <div class="tank crack"><canvas id="gpu" aria-hidden="true"></canvas><canvas id="ov" aria-label="Interactive fracture simulation: press, pull back and release to fire a steel ball at the disk"></canvas><div class="hint" id="hint"></div><div class="slow" id="slow"></div><div class="stat" id="stat"></div></div>

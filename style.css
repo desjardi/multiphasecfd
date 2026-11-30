@@ -110,7 +110,7 @@ footer{background:var(--blk);color:#8d8c87;font-size:14px;padding:18px max(5vw,1
 @media(max-width:760px){.topics{grid-template-columns:minmax(0,1fr)}.reel video{max-height:70svh}.hero .in,.about .in,.topic,.wide .txt{grid-template-columns:minmax(0,1fr)}.topic .media{order:0!important}}
 @media(max-width:560px){.ppl{grid-template-columns:repeat(2,minmax(0,1fr))}.pi .av{width:96px;height:96px}.facts{grid-template-columns:minmax(0,1fr)}.codes .grid,.contact .grid{grid-template-columns:minmax(0,1fr)}nav{gap:0 16px;font-size:15px}.alum{font-size:14px}}
 
-nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+nav a[aria-current=page],nav a[aria-current=true]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .pagehead{padding:clamp(32px,5vw,64px) max(5vw,16px) clamp(8px,2vw,16px)}
 .pagehead h1{font-size:clamp(44px,6vw,76px);font-weight:700;line-height:.95}
 .pagehead p{font-size:19px;color:#3a3a37}
@@ -211,3 +211,5 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 .fctrls{grid-template-columns:max-content minmax(140px,280px) auto}
 .fbtns{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:560px){.fctrls{grid-template-columns:max-content minmax(0,1fr);width:100%}.fctrls output{grid-column:1/-1;white-space:normal}}
+/* Demos page (demos.html): the home page's teaser rows, one per demo */
+.demos .teaser+.teaser{margin-top:28px}.demos .note{font-size:14px;color:var(--mute);margin:28px 0 0;max-width:80ch}
