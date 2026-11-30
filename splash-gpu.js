@@ -17,8 +17,10 @@ const FIELDS = ['VF', 'D', 'PNX', 'PNY', 'PD', 'KAP', 'SLEN', 'SX0', 'SY0', 'SX1
   'PJX', 'PJY', 'CLS', 'ORIG', 'NEAR', 'ID0'];
 const FI = Object.fromEntries(FIELDS.map((f, i) => [f, i]));
 const NWG = 64;         // workgroups of the grid-stride reductions (each writes one partial)
-const ITERS = [3, 2];   // PCG iterations in each step's two projections (warm-started, they need about two and one); after convergence they step by zero
+const ITERS = [2, 1];   // PCG iterations in each step's two projections (warm-started, they need about two and one); after convergence they step by zero
 const NU = 4;           // smoothing sweeps (red and black) before and after each coarse correction
+const NREAD = 6;        // frames whose readback may be out at once: a browser slow to report back is not taken for a GPU that is behind
+const DEBUG = /[?&]debug\b/.test(location.search);
 const SMALL = 1024;     // multigrid levels of at most this many cells are cycled inside one workgroup
 const OMEGA = '2.0';    // the coarse correction's weight, doubled as on the CPU
 
@@ -370,11 +372,9 @@ fn ghostSrc(I: i32, J: i32) -> vec2i {
 }
 
 // ---------- momentum: the NGA2 tpns upwind path, explicit viscosity ----------
-@compute @workgroup_size(64) fn mid(@builtin(global_invocation_id) id: vec3u) {
-  let nx = i32(P.nx); let ny = i32(P.ny); let k = i32(id.x); if (k >= (nx + 1) * (ny + 1)) { return; }
-  let c = cc(k % (nx + 1), k / (nx + 1));
-  fs(F_UM, c, 0.5 * (f(F_U, c) + f(F_UO, c))); fs(F_VM, c, 0.5 * (f(F_V, c) + f(F_VO, c)));
-}
+// midpoint velocities, (U + Uo) / 2, read where the fluxes need them
+fn um(c: u32) -> f32 { return 0.5 * (f(F_U, c) + f(F_UO, c)); }
+fn vm(c: u32) -> f32 { return 0.5 * (f(F_V, c) + f(F_VO, c)); }
 @compute @workgroup_size(64) fn mflux(@builtin(global_invocation_id) id: vec3u) {
   let nx = i32(P.nx); let ny = i32(P.ny); let k = i32(id.x); if (k >= (nx + 1) * (ny + 1)) { return; }
   let I = k % (nx + 1); let J = k / (nx + 1); let c = cc(I, J); let NX = P.NX; let ih = P.ih;
@@ -384,19 +384,19 @@ fn ghostSrc(I: i32, J: i32) -> vec2i {
   if (!((I == 0 || I == nx) && (J == 0 || J == ny))) {
     let fv = 0.25 * (f(F_VF, c) + f(F_VF, c - 1u) + f(F_VF, c - NX) + f(F_VF, c - 1u - NX));
     var dudy = 0.0; var dvdx = 0.0;
-    if (J == 0) { dudy = 2.0 * f(F_UM, c) * ih; } else if (J == ny) { dudy = -2.0 * f(F_UM, c - NX) * ih; } else { dudy = (f(F_UM, c) - f(F_UM, c - NX)) * ih; }
-    if (I == 0) { dvdx = 2.0 * f(F_VM, c) * ih; } else if (I == nx) { dvdx = -2.0 * f(F_VM, c - 1u) * ih; } else { dvdx = (f(F_VM, c) - f(F_VM, c - 1u)) * ih; }
+    if (J == 0) { dudy = 2.0 * um(c) * ih; } else if (J == ny) { dudy = -2.0 * um(c - NX) * ih; } else { dudy = (um(c) - um(c - NX)) * ih; }
+    if (I == 0) { dvdx = 2.0 * vm(c) * ih; } else if (I == nx) { dvdx = -2.0 * vm(c - 1u) * ih; } else { dvdx = (vm(c) - vm(c - 1u)) * ih; }
     if (I == 0 || I == nx) { dudy = 0.0; } if (J == 0 || J == ny) { dvdx = 0.0; }
     tau = muOf(fv) * (dudy + dvdx);
   }
   // fluxes at the cell centre
   if (I < nx && J < ny) {
     let mu = muOf(f(F_VF, c));
-    let ul = f(F_UM, c); let ur = f(F_UM, c + 1u); let uc = 0.5 * (ul + ur);
+    let ul = um(c); let ur = um(c + 1u); let uc = 0.5 * (ul + ur);
     var wl = 0.5; var wr = 0.5; if (abs(f(F_RUO, c + 1u) - f(F_RUO, c)) > reps) { if (uc >= 0.0) { wl = 1.0; wr = 0.0; } else { wl = 0.0; wr = 1.0; } }
     let rh = wl * f(F_RUO, c) + wr * f(F_RUO, c + 1u); let uh = wl * ul + wr * ur;
     fs(F_CMU, c, rh * uc); fs(F_CFU, c, -rh * uh * uc + 2.0 * mu * (ur - ul) * ih);
-    let vb = f(F_VM, c); let vt = f(F_VM, c + NX); let vc = 0.5 * (vb + vt);
+    let vb = vm(c); let vt = vm(c + NX); let vc = 0.5 * (vb + vt);
     var wb = 0.5; var wt = 0.5; if (abs(f(F_RVO, c + NX) - f(F_RVO, c)) > reps) { if (vc >= 0.0) { wb = 1.0; wt = 0.0; } else { wb = 0.0; wt = 1.0; } }
     let rv = wb * f(F_RVO, c) + wt * f(F_RVO, c + NX); let vh = wb * vb + wt * vt;
     fs(F_CMV, c, rv * vc); fs(F_CFV, c, -rv * vh * vc + 2.0 * mu * (vt - vb) * ih);
@@ -405,7 +405,7 @@ fn ghostSrc(I: i32, J: i32) -> vec2i {
   if (I >= 1 && I <= nx - 1) {
     if (J == 0 || J == ny) { fs(F_KMU, c, 0.0); fs(F_KFU, c, tau); }
     else {
-      let vt = 0.5 * (f(F_VM, c - 1u) + f(F_VM, c)); let ub = f(F_UM, c - NX); let ut = f(F_UM, c); let rb = f(F_RUO, c - NX); let rt = f(F_RUO, c);
+      let vt = 0.5 * (vm(c - 1u) + vm(c)); let ub = um(c - NX); let ut = um(c); let rb = f(F_RUO, c - NX); let rt = f(F_RUO, c);
       var wb = 0.5; var wt = 0.5; if (abs(rt - rb) > reps) { if (vt >= 0.0) { wb = 1.0; wt = 0.0; } else { wb = 0.0; wt = 1.0; } }
       let rh = wb * rb + wt * rt; let uh = wb * ub + wt * ut;
       fs(F_KMU, c, rh * vt); fs(F_KFU, c, -rh * uh * vt + tau);
@@ -415,7 +415,7 @@ fn ghostSrc(I: i32, J: i32) -> vec2i {
   if (J >= 1 && J <= ny - 1) {
     if (I == 0 || I == nx) { fs(F_KMV, c, 0.0); fs(F_KFV, c, tau); }
     else {
-      let ut = 0.5 * (f(F_UM, c - NX) + f(F_UM, c)); let vl = f(F_VM, c - 1u); let vr = f(F_VM, c); let rl = f(F_RVO, c - 1u); let rr = f(F_RVO, c);
+      let ut = 0.5 * (um(c - NX) + um(c)); let vl = vm(c - 1u); let vr = vm(c); let rl = f(F_RVO, c - 1u); let rr = f(F_RVO, c);
       var wl = 0.5; var wr = 0.5; if (abs(rr - rl) > reps) { if (ut >= 0.0) { wl = 1.0; wr = 0.0; } else { wl = 0.0; wr = 1.0; } }
       let rh = wl * rl + wr * rr; let vh = wl * vl + wr * vr;
       fs(F_KMV, c, rh * ut); fs(F_KFV, c, -rh * vh * ut + tau);
@@ -467,32 +467,26 @@ fn pjy(c: u32) -> f32 {   // on the face between c - NX and c
   }
   let s = wsum(t, sum); if (t == 0u) { S[PD + wg.x] = s; }
 }
-@compute @workgroup_size(256) fn rhs2(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
-  let nx = i32(P.nx); let ny = i32(P.ny); let mean = psum(PD, NWG, t) / f32(P.nx * P.ny); var mx = 0.0;
-  for (var k = i32(wg.x * 256u + t); k < nx * ny; k += i32(NWG * 256u)) {
-    let c = cc(k % nx, k / nx); let b = f(F_BB, c) - mean; fs(F_BB, c, b); mx = max(mx, abs(b));
-  }
-  let m = wmax(t, mx); if (t == 0u) { S[PE + wg.x] = m; }
-}
 fn Ax(k: u32, c: u32) -> f32 {   // the operator on field k, at cell c
   let NX = P.NX;
   return f(F_AD, c) * f(k, c) + f(F_AE, c) * f(k, c + 1u) + f(F_AE, c - 1u) * f(k, c - 1u) + f(F_AN, c) * f(k, c + NX) + f(F_AN, c - NX) * f(k, c - NX);
 }
-// PCG, from the previous pressure: the tolerance, and the first residual
+// PCG, from the previous pressure: the right-hand side without its mean, the first residual, and the
+// largest of each (the tolerance is relative to the first)
 @compute @workgroup_size(256) fn pinit(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
-  let tol = pmax(PE, NWG, t) * P.tol;
-  if (wg.x == 0u && t == 0u) { S[S_TOL] = tol; S[S_PROJ] = S[S_PROJ] + 1.0; }
-  let nx = i32(P.nx); let ny = i32(P.ny); var mx = 0.0;
+  let mean = psum(PD, NWG, t) / f32(P.nx * P.ny);
+  if (wg.x == 0u && t == 0u) { S[S_PROJ] = S[S_PROJ] + 1.0; }
+  let nx = i32(P.nx); let ny = i32(P.ny); var mx = 0.0; var mb = 0.0;
   for (var k = i32(wg.x * 256u + t); k < nx * ny; k += i32(NWG * 256u)) {
-    let c = cc(k % nx, k / nx); let r = f(F_BB, c) - Ax(F_PHI, c); fs(F_R, c, r); mx = max(mx, abs(r));
+    let c = cc(k % nx, k / nx); let b = f(F_BB, c) - mean; let r = b - Ax(F_PHI, c); fs(F_R, c, r); mx = max(mx, abs(r)); mb = max(mb, abs(b));
   }
-  let m = wmax(t, mx); if (t == 0u) { S[PC + wg.x] = m; }
+  let m = wmax(t, mx); let n = wmax(t, mb); if (t == 0u) { S[PC + wg.x] = m; S[PE + wg.x] = n; }
 }
 // after the preconditioner: converged yet? (then this and the next iterations step by zero); the new
 // direction, from the preconditioned residual without its mean (the constant is not part of the solution)
 @compute @workgroup_size(256) fn upds(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
-  let rmax = pmax(PC, NWG, t); let sn = psum(PA, P.npart0, t); let zbar = psum(PF, P.npart0, t) / f32(P.nx * P.ny); let it = QQ.it;
-  let done = rmax < S[S_TOL];
+  let rmax = pmax(PC, NWG, t); let tol = pmax(PE, NWG, t) * P.tol; let sn = psum(PA, P.npart0, t); let zbar = psum(PF, P.npart0, t) / f32(P.nx * P.ny); let it = QQ.it;
+  let done = rmax < tol;
   var be = 0.0; if (it > 0u && abs(S[S_SIG + it - 1u]) > 1e-30) { be = sn / S[S_SIG + it - 1u]; } if (!(abs(be) < 1e20)) { be = 0.0; }
   if (wg.x == 0u && t == 0u) { S[S_SIG + it] = sn; S[S_DONE] = select(0.0, 1.0, done); if (!done) { S[S_ITS] = S[S_ITS] + 1.0; } }
   let nx = i32(P.nx); let ny = i32(P.ny);
@@ -657,34 +651,37 @@ fn sweepAll(v: Lv, t: u32, color: u32) {
   }
 }
 `;
-// drawing, straight from the fields: the liquid where the smoothly interpolated volume fraction passes
-// one half (antialiased), dark, with the dye of the liquid nearby (weighted by its volume) in red
+// drawing, straight from the fields: each frame the volume fraction and the dye (times the volume
+// fraction) of every cell, wall mirrors included, go into a small texture; each pixel then takes one
+// filtered sample of it (the same bilinear interpolation): the liquid where the volume fraction passes
+// one half (antialiased), dark, with the dye of the liquid nearby in red
 const WGSL_DRAW = /* wgsl */`
 struct View { w: f32, h: f32, nx: f32, ny: f32, NX: u32, NC: u32, p0: u32, p1: u32, bg: vec4f };
 @group(0) @binding(0) var<uniform> Vw: View;
 @group(0) @binding(1) var<storage, read> F: array<f32>;
+@group(0) @binding(2) var T: texture_storage_2d<rgba16float, write>;
+@group(0) @binding(3) var Ts: texture_2d<f32>;
+@group(0) @binding(4) var Sm: sampler;
+@compute @workgroup_size(64) fn pack(@builtin(global_invocation_id) id: vec3u) {
+  let tw = u32(Vw.nx) + 2u; let th = u32(Vw.ny) + 2u; if (id.x >= tw * th) { return; }
+  let i = id.x % tw; let j = id.x / tw; let c = (j + 1u) * Vw.NX + i + 1u;   // cell (i - 1, j - 1)
+  let v = F[c]; textureStore(T, vec2u(i, j), vec4f(v, v * F[Vw.NC + c], 0.0, 1.0));
+}
 @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
   var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0)); return vec4f(p[i], 0.0, 1.0);
 }
-fn cellv(k: u32, I: i32, J: i32) -> f32 { return F[k * Vw.NC + u32((J + 2) * i32(Vw.NX) + I + 2)]; }
 @fragment fn fs(@builtin(position) q: vec4f) -> @location(0) vec4f {
-  let x = q.x / Vw.w * Vw.nx - 0.5; let y = (1.0 - q.y / Vw.h) * Vw.ny - 0.5;
-  let i0 = clamp(i32(floor(x)), -1, i32(Vw.nx) - 1); let j0 = clamp(i32(floor(y)), -1, i32(Vw.ny) - 1);
-  let ax = clamp(x - f32(i0), 0.0, 1.0); let ay = clamp(y - f32(j0), 0.0, 1.0);
-  var vf = 0.0; var vd = 0.0;
-  for (var b = 0; b < 2; b++) { for (var a = 0; a < 2; a++) {
-    let w = select(1.0 - ax, ax, a == 1) * select(1.0 - ay, ay, b == 1);
-    let v = cellv(0u, i0 + a, j0 + b); vf += w * v; vd += w * v * cellv(1u, i0 + a, j0 + b);
-  } }
-  let t = select(0.0, clamp(vd / vf, 0.0, 1.0), vf > 1e-6);
+  let x = q.x / Vw.w * Vw.nx; let y = (1.0 - q.y / Vw.h) * Vw.ny;
+  let s = textureSample(Ts, Sm, vec2f((x + 1.0) / (Vw.nx + 2.0), (y + 1.0) / (Vw.ny + 2.0)));
+  let vf = s.r; let t = select(0.0, clamp(s.g / vf, 0.0, 1.0), vf > 1e-4);
   let aa = max(fwidth(vf), 1e-4);
   let L = smoothstep(0.5 - aa, 0.5 + aa, vf);
   let liq = vec3f(22.0 + 178.0 * t, 22.0, 22.0 + 24.0 * t) / 255.0;
   return vec4f(mix(Vw.bg.rgb, liq, L), 1.0);
 }
 `;
-const ENTRIES = ['dtk', 'save', 'band1', 'band2', 'trace', 'flux', 'vofu', 'ghostvf', 'plic', 'ghostplic', 'curv', 'mid', 'mflux', 'mupd',
-  'rhs', 'rhs2', 'pinit', 'upds', 'matvec', 'updxr', 'correct', 'setupc', 'restr', 'tpre', 'tpost', 'small', 'disc'];
+const ENTRIES = ['dtk', 'save', 'band1', 'band2', 'trace', 'flux', 'vofu', 'ghostvf', 'plic', 'ghostplic', 'curv', 'mflux', 'mupd',
+  'rhs', 'pinit', 'upds', 'matvec', 'updxr', 'correct', 'setupc', 'restr', 'tpre', 'tpost', 'small', 'disc'];
 
 // Start the solver on the graphics processor: resolves to an object that behaves like the worker,
 // or to null when there is no WebGPU or a shader does not compile (the page then uses the worker)
@@ -707,6 +704,8 @@ window.SplashGPU = async function (canvas) {
     const derr = (await dm.getCompilationInfo()).messages.find(m => m.type === 'error');
     if (derr) { console.error('Make a splash: drawing shader line', derr.lineNum, derr.message); return null; }
     var drawPipe = await dev.createRenderPipelineAsync({layout: 'auto', vertex: {module: dm, entryPoint: 'vs'}, fragment: {module: dm, entryPoint: 'fs', targets: [{format: fmtTex}]}});
+    var packPipe = await dev.createComputePipelineAsync({layout: 'auto', compute: {module: dm, entryPoint: 'pack'}});
+    var sampler = dev.createSampler({magFilter: 'linear', minFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge'});
   } catch (e) { console.error('Make a splash: no GPU solver,', e.message || e); return null; }
 
   const api = {onmessage: null, failed: false};
@@ -720,7 +719,7 @@ window.SplashGPU = async function (canvas) {
   let pending = [];        // drops and bubbles waiting for the next frame
   const U32 = GPUBufferUsage;
 
-  function make(nx, ny) {
+  function build(nx, ny) {   // the grid and its buffers, with the pool at rest
     if (G) for (const b of G.bufs) b.destroy();
     const NX = nx + 4, NY = ny + 4, NC = NX * NY, h = H / ny;
     // the multigrid levels: level 0 is the pressure system itself, in place; levels from s0 on are small
@@ -747,19 +746,52 @@ window.SplashGPU = async function (canvas) {
       {binding: 3, resource: {buffer: Qb, offset: 256 * slice, size: 256}}, {binding: 4, resource: {buffer: Ab}}]});
     const BG = {def: bg(0), lv: lv.map((q, l) => bg(1 + l)), it: Array.from({length: NIT}, (_, k) => bg(1 + lv.length + k))};
     // what comes back: the scalars every frame, the volume fractions now and then (for presses in the water)
-    const reads = [0, 1, 2].map(() => ({buf: mk(64 * 4, U32.MAP_READ | U32.COPY_DST), busy: false}));
+    const reads = Array.from({length: NREAD}, () => ({buf: mk(64 * 4, U32.MAP_READ | U32.COPY_DST), busy: false}));
     const vfRead = {buf: mk(4 * NC, U32.MAP_READ | U32.COPY_DST), busy: false, last: -1e9};
     const Vb = mk(48, U32.UNIFORM | U32.COPY_DST);
-    const drawBG = dev.createBindGroup({layout: drawPipe.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: Vb}}, {binding: 1, resource: {buffer: Fb, size: 8 * NC}}]});
-    G = {nx, ny, NX, NC, h, W: nx * h, lv, s0, Fb, Sb, Pb, Qb, Ab, BG, bufs, reads, vfRead, Vb, drawBG, cw: 0, chh: 0, dtEst: 1e-3, ahead: 0, cap: 20,
-      last: 0, frames: 0, lastWait: 0, waits: 0, gpuMs: 0, winReal: 0, winSim: 0, winFrames: 0, winSteps: 0, ratio: TARGET, dbg: ''};
+    const tex = dev.createTexture({size: [nx + 2, ny + 2], format: 'rgba16float', usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING}); bufs.push(tex);
+    const packBG = dev.createBindGroup({layout: packPipe.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: Vb}}, {binding: 1, resource: {buffer: Fb, size: 8 * NC}}, {binding: 2, resource: tex.createView()}]});
+    const drawBG = dev.createBindGroup({layout: drawPipe.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: Vb}}, {binding: 3, resource: tex.createView()}, {binding: 4, resource: sampler}]});
+    G = {nx, ny, NX, NC, h, W: nx * h, lv, s0, Fb, Sb, Pb, Qb, Ab, BG, bufs, reads, vfRead, Vb, drawBG, packBG, cw: 0, chh: 0, dtEst: 1e-3, ahead: 0, cap: 4, adj: 1, ivals: [], disp: 1 / 60, nf: 0, bench: 2,
+      last: 0, frames: 0, waits: 0, gpuMs: 0, winReal: 0, winSim: 0, winFrames: 0, winSteps: 0, ratio: TARGET, dbg: ''};
     params();
     // the pool, at rest
     const VF = new Float32Array(NC);
     for (let J = 0; J < ny; J++) for (let I = 0; I < nx; I++) VF[(J + 2) * NX + I + 2] = Math.min(1, Math.max(0, (POOL - J * h) / h));
     dev.queue.writeBuffer(Fb, 0, VF);
     const enc = dev.createCommandEncoder(), pass = enc.beginComputePass(); reconstruct(pass); pass.end(); dev.queue.submit([enc.finish()]);
-    emit({t: 'init', gen, nx, ny, h, W: G.W, NX, G: 2});
+  }
+  // The grid: what the page asks for, unless this GPU is too slow for it. Each new grid first times its
+  // step (forty in one batch, less an empty submission's turnaround); if a big splash would then play
+  // more than about six times slower than real time, the grid steps down (by a sixth, to half at most)
+  let scale = 1;   // the share of the rows the page asks for, kept for later grids
+  async function make(nx0, ny0) {
+    const myGen = gen; let ny = Math.max(Math.round(ny0 * scale), Math.ceil(ny0 / 2));
+    for (;;) {
+      build(Math.max(16, Math.round(nx0 * ny / ny0)), ny); G.benching = true;
+      const b = await bench(); if (myGen !== gen || api.failed) return;
+      G.bench = b;
+      // a big splash: steps of about 0.3 ms at 96 rows (the CFL limit), proportionally shorter on finer grids;
+      // 80% of the GPU's time in steps
+      const slow = 1 / (0.8 / (b / 1000) * 0.3e-3 * 96 / ny), next = Math.round(ny * 5 / 6);
+      if (slow <= 6 || next < ny0 / 2) break;
+      ny = next; scale = ny / ny0;
+    }
+    G.benching = false; G.last = 0;
+    emit({t: 'init', gen, nx: G.nx, ny: G.ny, h: G.h, W: G.W, NX: G.NX, G: 2});
+    kick();
+  }
+  async function bench() {
+    const run = async n => { await dev.queue.onSubmittedWorkDone(); const t0 = performance.now();
+      const e = dev.createCommandEncoder(); if (n) { const p = e.beginComputePass(); for (let k = 0; k < n; k++) step(p); p.end(); }
+      dev.queue.submit([e.finish()]); await dev.queue.onSubmittedWorkDone(); return performance.now() - t0; };
+    await run(5); const t0 = await run(0), t = await run(40);
+    // and back to the pool at rest
+    const VF = new Float32Array(G.NC);
+    for (let J = 0; J < G.ny; J++) for (let I = 0; I < G.nx; I++) VF[(J + 2) * G.NX + I + 2] = Math.min(1, Math.max(0, (POOL - J * G.h) / G.h));
+    dev.queue.writeBuffer(G.Fb, 0, new Float32Array(FIELDS.length * G.NC)); dev.queue.writeBuffer(G.Fb, 0, VF); dev.queue.writeBuffer(G.Sb, 0, new Float32Array(4096));
+    const e = dev.createCommandEncoder(), p = e.beginComputePass(); reconstruct(p); p.end(); dev.queue.submit([e.finish()]);
+    return Math.max(0.05, (t - t0) / 40);
   }
   function params() {
     if (!G) return;
@@ -772,7 +804,11 @@ window.SplashGPU = async function (canvas) {
   }
   // ---------- encoding ----------
   const wg = n => Math.ceil(n / 64);
-  function D(pass, e, n, g, ny = 1) { pass.setPipeline(pipes[e]); pass.setBindGroup(0, g || G.BG.def); pass.dispatchWorkgroups(n, ny); }
+  function D(pass, e, n, g, ny = 1) {   // (a pipeline or bind group already set is not set again)
+    const p = pipes[e], b = g || G.BG.def;
+    if (pass._p !== p) { pass.setPipeline(p); pass._p = p; } if (pass._b !== b) { pass.setBindGroup(0, b); pass._b = b; }
+    pass.dispatchWorkgroups(n, ny);
+  }
   function reconstruct(pass) {
     const all = wg((G.nx + 4) * (G.ny + 4)), cells = wg(G.nx * G.ny);
     D(pass, 'ghostvf', all); D(pass, 'plic', cells); D(pass, 'ghostplic', all); D(pass, 'curv', cells);
@@ -784,7 +820,7 @@ window.SplashGPU = async function (canvas) {
     for (let l = G.s0 - 1; l >= 0; l--) D(pass, 'tpost', lv[l].tx, G.BG.lv[l], lv[l].ty);
   }
   function project(pass, iters) {
-    D(pass, 'rhs', NWG); D(pass, 'rhs2', NWG);
+    D(pass, 'rhs', NWG);
     for (let l = 0; l < G.lv.length - 1; l++) D(pass, 'setupc', wg(G.lv[l + 1].n * G.lv[l + 1].m), G.BG.lv[l]);
     D(pass, 'pinit', NWG);
     for (let k = 0; k < iters; k++) { vcycle(pass); D(pass, 'upds', NWG, G.BG.it[k]); D(pass, 'matvec', NWG); D(pass, 'updxr', NWG, G.BG.it[k]); }
@@ -795,7 +831,7 @@ window.SplashGPU = async function (canvas) {
     D(pass, 'dtk', NWG); D(pass, 'save', Math.ceil((G.nx + 1) * (G.ny + 1) / 256));
     D(pass, 'band1', cells); D(pass, 'band2', cells); D(pass, 'trace', nodes); D(pass, 'flux', nodes); D(pass, 'vofu', cells);
     reconstruct(pass);
-    for (let it = 0; it < 2; it++) { D(pass, 'mid', nodes); D(pass, 'mflux', nodes); D(pass, 'mupd', nodes); project(pass, ITERS[it]); }
+    for (let it = 0; it < 2; it++) { D(pass, 'mflux', nodes); D(pass, 'mupd', nodes); project(pass, ITERS[it]); }
   }
   function draw(enc) {   // the tank, into the canvas, at its size on screen
     const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(canvas.clientWidth * dpr)), hh = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -806,6 +842,7 @@ window.SplashGPU = async function (canvas) {
       f[0] = w; f[1] = hh; f[2] = G.nx; f[3] = G.ny; u[4] = G.NX; u[5] = G.NC; f[8] = bg[0] / 255; f[9] = bg[1] / 255; f[10] = bg[2] / 255; f[11] = 1;
       dev.queue.writeBuffer(G.Vb, 0, v);
     }
+    const cp = enc.beginComputePass(); cp.setPipeline(packPipe); cp.setBindGroup(0, G.packBG); cp.dispatchWorkgroups(wg((G.nx + 2) * (G.ny + 2))); cp.end();
     const pass = enc.beginRenderPass({colorAttachments: [{view: ctx.getCurrentTexture().createView(), clearValue: {r: 0.93, g: 0.93, b: 0.93, a: 1}, loadOp: 'clear', storeOp: 'store'}]});
     pass.setPipeline(drawPipe); pass.setBindGroup(0, G.drawBG); pass.draw(3); pass.end();
   }
@@ -818,15 +855,20 @@ window.SplashGPU = async function (canvas) {
 
   // ---------- each frame: as many steps as keep the pace, then the tank back to the page ----------
   // The pace: the steps the clock asks for, counted off when they are queued (and corrected when they
-  // come back), capped by how the GPU keeps up: when all three readbacks are still out, the GPU is
-  // behind and the cap shrinks; while it keeps up, the cap grows. A frame that is late for other
-  // reasons (drawing, the display) does not change it.
+  // come back), capped at what the GPU can do in a frame: the steps that fit in 80% of the display's
+  // frame interval at the benchmarked cost, less while readbacks pile up (a GPU slower than measured).
   function frame(now) {
     raf = 0; if (!G || !running || api.failed) return;
+    if (G.benching) { kick(); return; }
     const first = !G.last, real = first ? 1 / 60 : Math.min(0.1, (now - G.last) / 1000); G.last = now;
     G.ahead = Math.min(G.ahead + real / TARGET, 0.02); G.winReal += real; G.frames++; G.winFrames++;
     const rb = G.reads.find(r => !r.busy);
-    if (!rb) { G.waits++; G.lastWait = G.frames; G.cap = Math.max(2, Math.floor(G.cap * 0.85)); stats(); kick(); return; }
+    // the median frame interval; the steps that fit in 80% of it, less if the readbacks pile up
+    if (!first) { G.ivals.push(real); if (G.ivals.length > 61) G.ivals.shift(); if (++G.nf % 10 === 0) G.disp = [...G.ivals].sort((a, b) => a - b)[G.ivals.length >> 1]; }
+    const out = G.reads.filter(r => r.busy).length;
+    G.adj = out >= 4 ? Math.max(0.2, G.adj * 0.85) : Math.min(1, G.adj * 1.02);
+    G.cap = Math.max(1, Math.floor(0.8 * G.disp * 1000 / G.bench * G.adj));
+    if (!rb) { G.waits++; stats(); kick(); return; }
     if (pending.length) { const m = pending.shift(); addDisc(m, m.t === 'bubble'); }
     const n = Math.min(Math.max(0, Math.floor(G.ahead / G.dtEst)), G.cap), plan = n * G.dtEst; G.ahead -= plan; G.winSteps += n;
     dev.queue.writeBuffer(G.Sb, 4, new Float32Array([0]));   // the simulated time of this frame's steps
@@ -849,20 +891,19 @@ window.SplashGPU = async function (canvas) {
       if (!Number.isFinite(S[8]) || !Number.isFinite(dt)) { console.error('Make a splash: the solution broke down; starting over'); make(g.nx, g.ny); return; }
       emit({t: 'frame', gen: myGen, ratio: g.ratio, its: S[5] / Math.max(1, S[7]), dbg: g.dbg, fill: S[8], VF: g.VF});
     }).catch(() => { rb.busy = false; });
-    if (n >= G.cap && G.frames - G.lastWait > 30) G.cap = Math.min(400, Math.ceil(G.cap * 1.05));
     stats(); kick();
   }
   function stats() {   // over half a second: the pace, and what ?debug shows
     if (G.winReal < 0.5) return;
     if (G.winSim > 0) G.ratio = G.winReal / G.winSim;
-    G.dbg = `${Math.round(G.winFrames / G.winReal)} fps · ${(G.winSteps / G.winFrames).toFixed(1)} steps/frame (cap ${G.cap}) · GPU back ${G.gpuMs.toFixed(0)} ms after each frame · ${G.waits} frames waited`;
+    G.dbg = `${Math.round(G.winFrames / G.winReal)} fps · ${(G.winSteps / G.winFrames).toFixed(1)} steps/frame (cap ${G.cap}) · GPU back ${G.gpuMs.toFixed(0)} ms after each frame${G.bench ? ` · bench ${G.bench.toFixed(2)} ms/step` : ''} · ${G.waits} frames waited`;
     G.winReal = G.winSim = 0; G.winFrames = G.winSteps = 0;
   }
   function kick() { if (!raf && running && !api.failed) raf = requestAnimationFrame(frame); }
 
   api.postMessage = m => {
     if (api.failed) return;
-    if (m.t === 'make') { gen = m.gen; visc = m.visc; sten = m.sten; gx = m.gx; gy = m.gy; pending = []; make(m.nx, m.ny); kick(); }
+    if (m.t === 'make') { gen = m.gen; visc = m.visc; sten = m.sten; gx = m.gx; gy = m.gy; pending = []; make(m.nx, m.ny); }
     else if (!G) return;
     else if (m.t === 'drop' || m.t === 'bubble') pending.push(m);
     else if (m.t === 'props') { visc = m.visc; sten = m.sten; params(); }
