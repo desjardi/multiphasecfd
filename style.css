@@ -173,13 +173,13 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 .tmedia figcaption .ex{display:block;margin-top:4px}
 .tmedia figcaption code{font-size:12px}
 /* teaser rows on the Demos page: one quiet row per demo, not a banner */
-.teaser{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:24px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--rule);padding-top:24px}
+.teaser{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:24px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--rule);padding-top:24px}
 .teaser img{width:100%;height:auto;display:block;border-radius:3px}
 .teaser h3{margin:0 0 6px;font:700 24px "Barlow Condensed",sans-serif}
 .teaser p{margin:0 0 8px;color:var(--mute);max-width:60ch}
 .teaser .go{font-weight:600}
 .teaser:hover .go{color:var(--red)}
-@media(max-width:560px){.teaser{grid-template-columns:110px minmax(0,1fr);gap:16px}}
+@media(max-width:560px){.teaser{grid-template-columns:96px minmax(0,1fr);gap:16px}}
 .code a+a{margin-top:0}
 /* Breaking a ligament (ligament.html) */
 .lig .ph{border-left:3px solid var(--red);padding:6px 12px;background:var(--paper);font-size:15px;margin:8px 0 0}
@@ -215,11 +215,10 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 .demos .teaser+.teaser{margin-top:28px}.demos .note{font-size:14px;color:var(--mute);margin:28px 0 0;max-width:80ch}
 /* demo cards: the home page's Demos row, and More demos under each demo */
 .dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:20px}
-.dcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--rule);padding:16px 0}
+.dcard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--rule);padding:16px 0}
 .dcard img{width:100%;height:auto;border-radius:3px}
 .dcard h3{font-size:22px}
 .dcard p{margin:4px 0 0;color:var(--mute);font-size:15px;line-height:1.45}
 .dcard:hover h3{color:var(--red)}
 .moredemos{padding-top:clamp(8px,2vw,24px)}.moredemos h2{font-size:clamp(28px,3vw,36px)}
-@media(max-width:1100px){.dcard{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}}
-@media(max-width:560px){.dcards{grid-template-columns:minmax(0,1fr)}.dcard{grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}}
+@media(max-width:900px){.dcards{grid-template-columns:minmax(0,1fr)}}

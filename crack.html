@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crack it · Computational ThermoFluids Lab</title>
-<meta name="description" content="Fire a steel ball from a slingshot at a hanging disk of glass, acrylic or jelly, and watch it crack, swing, wobble and tear in a peridynamic simulation running in your browser.">
+<meta name="description" content="Throw a steel ball with a slingshot at a hanging disk of glass, acrylic or jelly, and watch it crack, swing, wobble and tear in a peridynamic simulation running in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Computational ThermoFluids Lab">
 <meta property="og:title" content="Crack it · Computational ThermoFluids Lab">
-<meta property="og:description" content="Fire a steel ball from a slingshot at a hanging disk of glass, acrylic or jelly, and watch it crack, swing, wobble and tear in a peridynamic simulation running in your browser.">
+<meta property="og:description" content="Throw a steel ball with a slingshot at a hanging disk of glass, acrylic or jelly, and watch it crack, swing, wobble and tear in a peridynamic simulation running in your browser.">
 <meta property="og:url" content="https://www.multiphasecfd.com/crack.html">
 <meta property="og:image" content="https://www.multiphasecfd.com/media/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -26,8 +26,8 @@
   <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
   <nav aria-label="Main"><a href="research.html">Research</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="demos.html" aria-current=true>Demos</a><a href="contact.html">Contact</a></nav>
 </div></header>
-<section class="pagehead"><div class="in"><h1>Crack it</h1><p>Press anywhere to place a little slingshot, pull back and let go to fire a steel ball at a disk hanging on two wires; the dotted line shows the ball’s path under gravity. Watch the cracks start, race and branch, the pieces tumble against each other and fall, and what is left swing on its wires. Try the tough disk, and jelly: it wobbles, sags and tears.</p></div></section>
-<div class="tank crack"><canvas id="gpu" aria-hidden="true"></canvas><canvas id="ov" aria-label="Interactive fracture simulation: press, pull back and release to fire a steel ball at the disk"></canvas><div class="hint" id="hint"></div><div class="slow" id="slow"></div><div class="stat" id="stat"></div></div>
+<section class="pagehead"><div class="in"><h1>Crack it</h1><p>Press anywhere to place a little slingshot, pull back and let go to throw a steel ball at a disk hanging on two wires; the dotted line shows the ball’s path under gravity. Watch the cracks start, race and branch, the pieces tumble against each other and fall, and what is left swing on its wires. Try the tough disk, and jelly: it wobbles, sags and tears.</p></div></section>
+<div class="tank crack"><canvas id="gpu" aria-hidden="true"></canvas><canvas id="ov" aria-label="Interactive fracture simulation: press, pull back and release to throw a steel ball at the disk"></canvas><div class="hint" id="hint"></div><div class="slow" id="slow"></div><div class="stat" id="stat"></div></div>
 <div class="in splashbar crackbar">
   <div class="opts">
     <div class="opt"><span id="mtl">Material</span><div class="seg" role="group" aria-labelledby="mtl"><button class="btn" type="button" data-mat="glass" aria-pressed="true">Glass-like</button><button class="btn" type="button" data-mat="tough" aria-pressed="false">Tough</button><button class="btn" type="button" data-mat="jelly" aria-pressed="false">Jelly</button></div></div>
@@ -35,7 +35,7 @@
   </div>
   <p class="note">A real computation, not an animation, running on your graphics processor (it needs WebGPU: Chrome or Edge, or Safari 26 or later). The disk is a peridynamic solid: every point is bonded to its neighbors within a short reach, and a bond stretched past its limit breaks for good, so a crack is just a line of broken bonds. Colors show the stresses: blue where the disk is squeezed, orange where it is stretched; broken bonds show dark. Everything is computed point by point, all the time: gravity on every point, the pieces colliding with each other, the clamp swinging on its wires. The materials are stand-ins chosen so that fits one clock: glass-like breaks at a stretch of 2.5% and is stiff enough not to sag, but its waves travel at about 10 m/s instead of glass’s 5 km/s; tough breaks at 12%; jelly is soft and stretchy. Within 7.5 mm of the clamp the disk is made up to three times stronger: the swing bends it most at the clamp’s edge, which would otherwise crack first. The disk is 3 cm across, about 7,800 points 0.3 mm apart, computed in two dimensions (plane strain) with a peridynamic model similar to the one our lab uses for solids, a few times slower than real time.</p>
 </div>
-<section class="band moredemos"><div class="in"><h2>More demos</h2><div class="dcards"><a class="dcard" href="splash.html"><img src="media/splash.jpg" alt="" width="420" height="352" loading="lazy"><div><h3>Make a splash</h3><p>Drip water into a tank and watch it splash.</p></div></a><a class="dcard" href="fluidize.html"><img src="media/fluidize.jpg" alt="" width="420" height="352" loading="lazy"><div><h3>Fluidize it</h3><p>Blow air through a bed of beads until it bubbles.</p></div></a></div></div></section>
+<section class="band moredemos"><div class="in"><h2>More demos</h2><div class="dcards"><a class="dcard" href="splash.html"><img src="media/splash.jpg" alt="" width="420" height="352" loading="lazy"><div><h3>Make a splash</h3><p>Drip water into a tank and watch it splash.</p></div></a><a class="dcard" href="fluidize.html"><img src="media/fluidize.jpg" alt="" width="420" height="352" loading="lazy"><div><h3>Fluidize it</h3><p>Blow air through a bed of particles until it bubbles.</p></div></a></div></div></section>
 <footer><div class="in">
   © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
 </div></footer>

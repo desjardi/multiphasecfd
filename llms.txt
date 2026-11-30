@@ -41,7 +41,7 @@ NGA2 is the lab's open-source, object-oriented solver for variable-density, mult
 
 - [Make a splash](https://www.multiphasecfd.com/splash.html): an interactive two-phase flow simulation (geometric VOF, surface tension) that runs in the browser
 - [Crack it](https://www.multiphasecfd.com/crack.html): an interactive peridynamic fracture simulation that runs in the browser (WebGPU)
-- [Fluidize it](https://www.multiphasecfd.com/fluidize.html): an interactive fluidized bed (soft-sphere beads coupled to the air) that runs in the browser
+- [Fluidize it](https://www.multiphasecfd.com/fluidize.html): an interactive fluidized bed (soft-sphere particles coupled to the air) that runs in the browser
 - [IRL repository](https://gitlab.com/robertchiodi/interfacereconstructionlibrary): the Interface Reconstruction Library
 - [Google Scholar](https://scholar.google.com/citations?user=zH5cDo0AAAAJ): Olivier Desjardins's profile and citations
 - [ORCID](https://orcid.org/0000-0001-6477-6658): Olivier Desjardins's ORCID record
