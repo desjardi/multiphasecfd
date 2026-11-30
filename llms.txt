@@ -12,7 +12,7 @@ The research is supported by the Department of Defense, the Department of Energy
 - [Codes](https://www.multiphasecfd.com/codes.html): NGA2 (flow solver, MIT license) and IRL (Interface Reconstruction Library, MPL 2.0)
 - [Publications](https://www.multiphasecfd.com/publications.html): all refereed journal articles and book chapters since 2007, with DOIs
 - [People](https://www.multiphasecfd.com/people.html): current members and alumni, with where alumni went
-- [Demos](https://www.multiphasecfd.com/demos.html): flow and fracture simulations that run in the browser (Make a splash, Crack it, Fluidize it)
+- [Demos](https://www.multiphasecfd.com/demos.html): flow and fracture simulations that run in the browser (Splash it, Crack it, Fluidize it)
 - [Contact](https://www.multiphasecfd.com/contact.html): office address, and how prospective Ph.D. students, Cornell students, postdocs, and researchers in industry and academia can get in touch
 
 ## NGA2
@@ -39,7 +39,7 @@ NGA2 is the lab's open-source, object-oriented solver for variable-density, mult
 
 ## Optional
 
-- [Make a splash](https://www.multiphasecfd.com/splash.html): an interactive two-phase flow simulation (geometric VOF, surface tension) that runs in the browser
+- [Splash it](https://www.multiphasecfd.com/splash.html): an interactive two-phase flow simulation (geometric VOF, surface tension) that runs in the browser
 - [Crack it](https://www.multiphasecfd.com/crack.html): an interactive peridynamic fracture simulation that runs in the browser (WebGPU)
 - [Fluidize it](https://www.multiphasecfd.com/fluidize.html): an interactive fluidized bed (soft-sphere particles coupled to the air) that runs in the browser
 - [IRL repository](https://gitlab.com/robertchiodi/interfacereconstructionlibrary): the Interface Reconstruction Library

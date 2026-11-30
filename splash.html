@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Make a splash · Computational ThermoFluids Lab</title>
+<title>Splash it · Computational ThermoFluids Lab</title>
 <meta name="description" content="Play with a real two-phase flow solver in your browser: drip water into a tank, blow bubbles, and change viscosity and surface tension.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://www.multiphasecfd.com/splash.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Computational ThermoFluids Lab">
-<meta property="og:title" content="Make a splash · Computational ThermoFluids Lab">
+<meta property="og:title" content="Splash it · Computational ThermoFluids Lab">
 <meta property="og:description" content="Play with a real two-phase flow solver in your browser: drip water into a tank, blow bubbles, and change viscosity and surface tension.">
 <meta property="og:url" content="https://www.multiphasecfd.com/splash.html">
 <meta property="og:image" content="https://www.multiphasecfd.com/media/og.jpg">
@@ -26,7 +26,7 @@
   <a class="lab" href="index.html">Computational ThermoFluids Lab</a>
   <nav aria-label="Main"><a href="research.html">Research</a><a href="codes.html">Codes</a><a href="people.html">People</a><a href="publications.html">Publications</a><a href="demos.html" aria-current=true>Demos</a><a href="contact.html">Contact</a></nav>
 </div></header>
-<section class="pagehead"><div class="in"><h1>Make a splash</h1><p>Press and hold anywhere in the tank: water gathers at the pointer and drips off whenever the drop gets big enough. Move while holding to throw the drops; let go to drop what is left. Press inside the water to grow air bubbles the same way. The tank is closed, so no water gets out.</p></div></section>
+<section class="pagehead"><div class="in"><h1>Splash it</h1><p>Press and hold anywhere in the tank: water gathers at the pointer and drips off whenever the drop gets big enough. Move while holding to throw the drops; let go to drop what is left. Press inside the water to grow air bubbles the same way. The tank is closed, so no water gets out.</p></div></section>
 <div class="tank"><canvas id="c" aria-hidden="true"></canvas><canvas id="k" aria-hidden="true"></canvas><canvas id="o" aria-label="Interactive water simulation: press and hold to grow a drop, release to drop it"></canvas><div class="hint" id="hint">Press and hold</div><div class="slow" id="slow"></div></div>
 <div class="in splashbar">
   <p class="note">A real two-phase flow solve, not an animation, running in your browser (on its graphics processor where it has WebGPU, on a grid twice as fine): water and the air above it on a grid, the interface tracked with a geometric volume-of-fluid method and its curvature fitted for surface tension, following the scheme of our open-source code <a href="codes.html">NGA2</a>. New drops are dyed red so you can watch them mix into the pool; the dye fades back over a few seconds. The tank is 10 cm tall and plays in slow motion; the readout shows how much slower than real time your device can run it. Viscosity and surface tension start from water’s values and scale with the sliders.</p>

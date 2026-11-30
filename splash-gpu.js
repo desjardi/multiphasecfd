@@ -1,4 +1,4 @@
-// Make a splash on the graphics processor (WebGPU): the same two-phase solver as splash-sim.js, step
+// Splash it on the graphics processor (WebGPU): the same two-phase solver as splash-sim.js, step
 // for step, run as compute passes in single precision. All fields live in one storage buffer. The page
 // talks to it as it talks to the worker (postMessage / onmessage), and falls back to the worker without
 // WebGPU. One time step, as in TwoPhase.step: the time step from the fastest face; old face densities;
@@ -717,7 +717,7 @@ window.SplashGPU = async function (canvas) {
     dev = await ad.requestDevice();
     const mod = dev.createShaderModule({code: WGSL});
     const err = (await mod.getCompilationInfo()).messages.find(m => m.type === 'error');
-    if (err) { console.error('Make a splash: shader line', err.lineNum, err.message); return null; }
+    if (err) { console.error('Splash it: shader line', err.lineNum, err.message); return null; }
     var bgl = dev.createBindGroupLayout({entries: [0, 1, 2, 3, 4].map(b => ({binding: b, visibility: GPUShaderStage.COMPUTE, buffer: {type: b === 0 || b === 3 ? 'uniform' : 'storage'}}))});
     const layout = dev.createPipelineLayout({bindGroupLayouts: [bgl]});
     var pipes = {};
@@ -726,15 +726,15 @@ window.SplashGPU = async function (canvas) {
     ctx.configure({device: dev, format: fmtTex, alphaMode: 'opaque'});
     const dm = dev.createShaderModule({code: WGSL_DRAW});
     const derr = (await dm.getCompilationInfo()).messages.find(m => m.type === 'error');
-    if (derr) { console.error('Make a splash: drawing shader line', derr.lineNum, derr.message); return null; }
+    if (derr) { console.error('Splash it: drawing shader line', derr.lineNum, derr.message); return null; }
     var drawPipe = await dev.createRenderPipelineAsync({layout: 'auto', vertex: {module: dm, entryPoint: 'vs'}, fragment: {module: dm, entryPoint: 'fs', targets: [{format: fmtTex}]}});
     var rpipe = {}; for (const e of ['raster', 'blurx', 'blury']) rpipe[e] = await dev.createComputePipelineAsync({layout: 'auto', compute: {module: dm, entryPoint: e}});
     var sampler = dev.createSampler({magFilter: 'linear', minFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge'});
-  } catch (e) { console.error('Make a splash: no GPU solver,', e.message || e); return null; }
+  } catch (e) { console.error('Splash it: no GPU solver,', e.message || e); return null; }
 
   const api = {onmessage: null, failed: false};
   const emit = m => { if (api.onmessage) api.onmessage({data: m}); };
-  dev.addEventListener('uncapturederror', e => { console.error('Make a splash:', e.error.message); if (!api.failed) { api.failed = true; emit({t: 'failed'}); } });
+  dev.addEventListener('uncapturederror', e => { console.error('Splash it:', e.error.message); if (!api.failed) { api.failed = true; emit({t: 'failed'}); } });
   dev.lost.then(i => { if (i.reason !== 'destroyed' && !api.failed) { api.failed = true; emit({t: 'failed'}); } });
 
   const H = 0.1, POOL = 0.013, TARGET = 4, FADE = 1.5;
@@ -919,7 +919,7 @@ window.SplashGPU = async function (canvas) {
       const sim = S[1], dt = S[0]; if (n && dt > 0) g.dtEst = dt;
       g.ahead = Math.max(-0.01, g.ahead + plan - sim); g.winSim += sim;
       if (g !== G || myGen !== gen) return;
-      if (!Number.isFinite(S[8]) || !Number.isFinite(dt)) { console.error('Make a splash: the solution broke down; starting over'); make(g.nx, g.ny); return; }
+      if (!Number.isFinite(S[8]) || !Number.isFinite(dt)) { console.error('Splash it: the solution broke down; starting over'); make(g.nx, g.ny); return; }
       emit({t: 'frame', gen: myGen, ratio: g.ratio, its: S[5] / Math.max(1, S[7]), dbg: g.dbg, fill: S[8], VF: g.VF});
     }).catch(() => { rb.busy = false; });
     stats(); kick();

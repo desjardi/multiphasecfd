@@ -100,7 +100,7 @@ document.getElementById('layers').addEventListener('click', () => { sim.postMess
 document.getElementById('reset').addEventListener('click', reset);
 new ResizeObserver(() => { if (W) { layout(); draw(); } }).observe(cv);
 
-// Tilt (phones and tablets, opt-in): gravity follows the way the device is held, as in Make a splash.
+// Tilt (phones and tablets, opt-in): gravity follows the way the device is held, as in Splash it.
 // Only the part of gravity in the screen's plane acts, so tipping the device sideways by an angle pushes
 // sideways by g times its sine however flat it is held, and a device lying flat leaves the particles
 // weightless (the air then lifts them). Scaling it back up to full g instead would make the direction

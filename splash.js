@@ -1,4 +1,4 @@
-// Make a splash: the page. The solver runs on the graphics processor (splash-gpu.js, WebGPU) on a
+// Splash it: the page. The solver runs on the graphics processor (splash-gpu.js, WebGPU) on a
 // finer grid, or else in a Web Worker (splash-sim.js) on its own thread and clock; both talk to the
 // page the same way, so nothing done here (drawing, following the pointer) can slow them down. This
 // page draws the tank they send, grows drops and bubbles at the pointer, and passes on the sliders

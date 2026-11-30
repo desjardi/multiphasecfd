@@ -1,4 +1,4 @@
-// Make a splash, the solver, in a Web Worker: a thread of its own, so nothing the page does (drawing,
+// Splash it, the solver, in a Web Worker: a thread of its own, so nothing the page does (drawing,
 // following the pointer) can slow it down. It keeps its own clock and sends the tank to the page about
 // 60 times a second. A 2D two-phase VOF solver (multigrid-preconditioned pressure, NGA2 tpns-style
 // momentum).
