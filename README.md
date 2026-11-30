@@ -5,7 +5,7 @@ Website of the Computational ThermoFluids Lab (Cornell MAE), served with GitHub 
 ## Pages
 - `index.html`: home (hero video, about, research areas, contact)
 - `research.html`, `codes.html`, `people.html`, `publications.html`, `demos.html`, `contact.html`
-- `demos.html`: the three in-browser demos, one row each (a still, a line, a link; the home page's teaser style), with their stills in `media/` (`splash.jpg`, `crack.jpg`, `fluidize.jpg`): `splash.html`, `crack.html`, `fluidize.html`. In the menu, Demos is marked as the current section on all four pages
+- `demos.html`: the three in-browser demos, one row each (a still, a paragraph, a link), with their stills in `media/` (`splash.jpg`, `crack.jpg`, `fluidize.jpg`): `splash.html`, `crack.html`, `fluidize.html`. In the menu, Demos is marked as the current section on all four pages. The home page ends with a Demos row of three small cards (`.dcard`), and each demo ends with More demos, the same cards for the other two; a fourth demo needs a card in each
 
 Every page shares `style.css` and `site.js`. The header, navigation and footer are repeated in each page, so a change to the menu or footer has to be made in every page.
 

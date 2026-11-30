@@ -172,7 +172,7 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 .tank .hint.full{top:auto;bottom:14px;right:max(5vw,16px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .tmedia figcaption .ex{display:block;margin-top:4px}
 .tmedia figcaption code{font-size:12px}
-/* home-page teaser for Make a splash: one quiet row, not a banner */
+/* teaser rows on the Demos page: one quiet row per demo, not a banner */
 .teaser{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:24px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--rule);padding-top:24px}
 .teaser img{width:100%;height:auto;display:block;border-radius:3px}
 .teaser h3{margin:0 0 6px;font:700 24px "Barlow Condensed",sans-serif}
@@ -213,3 +213,13 @@ button.btn{font:inherit;font-weight:600;background:none;color:inherit;cursor:poi
 @media(max-width:560px){.fctrls{grid-template-columns:max-content minmax(0,1fr);width:100%}.fctrls output{grid-column:1/-1;white-space:normal}}
 /* Demos page (demos.html): the home page's teaser rows, one per demo */
 .demos .teaser+.teaser{margin-top:28px}.demos .note{font-size:14px;color:var(--mute);margin:28px 0 0;max-width:80ch}
+/* demo cards: the home page's Demos row, and More demos under each demo */
+.dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:20px}
+.dcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;text-decoration:none;color:inherit;border-top:1px solid var(--rule);padding:16px 0}
+.dcard img{width:100%;height:auto;border-radius:3px}
+.dcard h3{font-size:22px}
+.dcard p{margin:4px 0 0;color:var(--mute);font-size:15px;line-height:1.45}
+.dcard:hover h3{color:var(--red)}
+.moredemos{padding-top:clamp(8px,2vw,24px)}.moredemos h2{font-size:clamp(28px,3vw,36px)}
+@media(max-width:1100px){.dcard{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}}
+@media(max-width:560px){.dcards{grid-template-columns:minmax(0,1fr)}.dcard{grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}}
