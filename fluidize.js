@@ -1,18 +1,25 @@
-// Fluidize it: air blown up through a bed of glass beads, in two dimensions. The physics runs in a
-// Web Worker (fluidize-sim.js), on its own thread and clock; this page draws the beads it sends,
-// and passes on the sliders, the finger and the tilt.
+// Fluidize it: air blown up through a bed of glass beads, in two dimensions. The physics runs on the
+// graphics processor (fluidize-gpu.js, WebGPU) with a bigger bed, drawing the beads itself, or else in
+// a Web Worker (fluidize-sim.js) on its own thread and clock, sending the beads for this page to draw.
+// This page draws the column, passes on the sliders, the finger and the tilt.
 {
 const U_MAX = 1.6;                            // the air slider's top speed [m/s], about twice minimum fluidization
 const JET_W = 0.01, JET_MAX = 10;             // a finger blows through a 1 cm opening, at up to 10 m/s (its slider)
 const G = 9.81;
-const sim = new Worker('fluidize-sim.js');
+// the solver: on the GPU, or the worker; messages wait until it is there
+let onGPU = false, target = null; const queue = [];
+const sim = {postMessage(m) { if (target) target.postMessage(m); else queue.push(m); }};
+const gv = document.createElement('canvas'); gv.id = 'gv'; gv.setAttribute('aria-hidden', 'true');   // where the GPU draws the beads
 let W = 0, HT = 0, N = 0, R = 0, DX = 0, UMF = 0.5, xy = new Float32Array(0), col = new Uint8Array(0), U0 = 0, jet = null;
 let simRatio = 1, perStep = 0, gx = 0, gy = -G;
-sim.onmessage = e => {
+const onMsg = e => {
   const m = e.data;
-  if (m.t === 'init') { W = m.W; HT = m.HT; N = m.N; R = m.R; DX = m.DX; UMF = m.UMF; layout(); setAir(); setFinger(); }
-  else if (m.t === 'state') { xy = m.xy; if (m.col) col = m.col; simRatio = m.ratio; perStep = m.perStep; }
+  if (m.t === 'failed') useWorker();   // the GPU gave up: carry on in the worker
+  else if (m.t === 'init') { W = m.W; HT = m.HT; N = m.N; R = m.R; DX = m.DX; UMF = m.UMF; layout(); setAir(); setFinger(); }
+  else if (m.t === 'state') { if (m.xy) xy = m.xy; if (m.col) col = m.col; simRatio = m.ratio; perStep = m.perStep; }
 };
+function attach(t) { target = t; t.onmessage = onMsg; for (const m of queue.splice(0)) t.postMessage(m); }
+function useWorker() { if (target && target.terminate) target.terminate(); gv.remove(); onGPU = false; W = 0; attach(new Worker('fluidize-sim.js')); visible(); }
 // ---------- page ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const slow = document.getElementById('slow'), hint = document.getElementById('hint');
@@ -25,9 +32,10 @@ function layout() {
   const r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
   Wpx = Math.max(1, Math.round(r.width * dpr)); Hpx = Math.max(1, Math.round(r.height * dpr)); cv.width = Wpx; cv.height = Hpx;
   Sc = Math.min(0.92 * Hpx / HT, 0.9 * Wpx / W); OX = (Wpx - W * Sc) / 2; OY = (Hpx + HT * Sc) / 2;
+  if (onGPU && W) sim.postMessage({t: 'view', sc: Sc, ox: OX, oy: OY, w: Wpx, h: Hpx});
 }
 const X = v => OX + v * Sc, Y = v => OY - v * Sc;
-function reset() { sim.postMessage({t: 'reset'}); }
+function reset() { const r = cv.getBoundingClientRect(); sim.postMessage({t: 'reset', aspect: r.width / Math.max(1, r.height)}); }
 function setFinger() {
   const u = +js.value / 100 * JET_MAX; sim.postMessage({t: 'finger', J: u * JET_W});
   jo.textContent = u === 0 ? 'off' : `${u.toFixed(1)} m/s through 1 cm`;
@@ -55,8 +63,8 @@ function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 const COLORS = ['#c9b27c', '#2f5d6a'];  // sand, dark teal
 function draw() {
   ctx.clearRect(0, 0, Wpx, Hpx);
-  // the column, its distributor and the air coming in
-  ctx.fillStyle = '#f7f7f5'; ctx.fillRect(X(0), Y(HT), W * Sc, HT * Sc);
+  // the column, its distributor and the air coming in (on the GPU, the column's inside and the beads are drawn there)
+  if (!onGPU) { ctx.fillStyle = '#f7f7f5'; ctx.fillRect(X(0), Y(HT), W * Sc, HT * Sc); }
   ctx.strokeStyle = 'rgba(22,22,22,.35)'; ctx.lineWidth = Math.max(1, dpr);
   const ar = Math.min(1, U0 / U_MAX);
   if (ar > 0) {
@@ -65,7 +73,7 @@ function draw() {
     ctx.stroke();
   }
   const r = Math.max(1, R * Sc);
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < 2 && !onGPU; k++) {
     ctx.fillStyle = COLORS[k]; ctx.beginPath();
     for (let i = 0, n = Math.min(N, xy.length / 2, col.length); i < n; i++) if (col[i] === k) { const px = X(xy[2 * i]), py = Y(xy[2 * i + 1]); ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, 2 * Math.PI); }
     ctx.fill();
@@ -119,4 +127,10 @@ if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches) {
 const visible = () => sim.postMessage({t: 'run', on: !document.hidden});
 document.addEventListener('visibilitychange', visible); visible();
 kick();
+// the GPU solver if this browser has WebGPU and it compiles, else the worker
+(async () => {
+  cv.parentNode.insertBefore(gv, cv);
+  const g = window.FluidizeGPU && await window.FluidizeGPU(gv).catch(() => null);
+  if (g) { onGPU = true; attach(g); reset(); } else useWorker();
+})();
 }

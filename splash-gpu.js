@@ -651,31 +651,55 @@ fn sweepAll(v: Lv, t: u32, color: u32) {
   }
 }
 `;
-// drawing, straight from the fields: each frame the volume fraction and the dye (times the volume
-// fraction) of every cell, wall mirrors included, go into a small texture; each pixel then takes one
-// filtered sample of it (the same bilinear interpolation): the liquid where the volume fraction passes
-// one half (antialiased), dark, with the dye of the liquid nearby in red
+// drawing, straight from the fields, as the worker's page draws them: each cell's liquid polygon (its
+// PLIC plane, or the whole cell) painted into a texture at TS texels per cell, antialiased; blurred with
+// a Gaussian of 0.3 cells (two passes, mirrored at the walls); then each pixel samples it and the liquid
+// is where the blurred coverage passes one half, dark, with the dye of the liquid nearby in red
+const TS = 4;
 const WGSL_DRAW = /* wgsl */`
-struct View { w: f32, h: f32, nx: f32, ny: f32, NX: u32, NC: u32, p0: u32, p1: u32, bg: vec4f };
+struct View { w: f32, h: f32, nx: f32, ny: f32, NX: u32, NC: u32, tw: u32, th: u32, bg: vec4f };
 @group(0) @binding(0) var<uniform> Vw: View;
 @group(0) @binding(1) var<storage, read> F: array<f32>;
 @group(0) @binding(2) var T: texture_storage_2d<rgba16float, write>;
 @group(0) @binding(3) var Ts: texture_2d<f32>;
 @group(0) @binding(4) var Sm: sampler;
-@compute @workgroup_size(64) fn pack(@builtin(global_invocation_id) id: vec3u) {
-  let tw = u32(Vw.nx) + 2u; let th = u32(Vw.ny) + 2u; if (id.x >= tw * th) { return; }
-  let i = id.x % tw; let j = id.x / tw; let c = (j + 1u) * Vw.NX + i + 1u;   // cell (i - 1, j - 1)
-  let v = F[c]; textureStore(T, vec2u(i, j), vec4f(v, v * F[Vw.NC + c], 0.0, 1.0));
+const TS = ${TS}.0;
+// the liquid in each texel: 2x2 samples of the cell's plane; and the cell's dye
+@compute @workgroup_size(64) fn raster(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= Vw.tw * Vw.th) { return; }
+  let tx = id.x % Vw.tw; let ty = id.x / Vw.tw;
+  let I = tx / ${TS}u; let J = ty / ${TS}u; let c = (J + 2u) * Vw.NX + I + 2u;
+  let v = F[c]; var cov = select(0.0, 1.0, v > 0.5);
+  if (v > 1e-6 && v < 1.0 - 1e-6) {
+    let n = vec2f(F[2u * Vw.NC + c], F[3u * Vw.NC + c]); let d = F[4u * Vw.NC + c]; cov = 0.0;
+    for (var b = 0u; b < 2u; b++) { for (var a = 0u; a < 2u; a++) {
+      let p = (vec2f(f32(tx % ${TS}u) + 0.25 + 0.5 * f32(a), f32(ty % ${TS}u) + 0.25 + 0.5 * f32(b))) / TS - 0.5;
+      if (dot(n, p) <= d) { cov += 0.25; }
+    } }
+  }
+  textureStore(T, vec2u(tx, ty), vec4f(cov, cov * F[Vw.NC + c], 0.0, 1.0));
 }
+// the Gaussian, along x then y, the texels mirrored at the walls (as the page mirrored the tank)
+fn mirror(i: i32, n: i32) -> i32 { if (i < 0) { return -1 - i; } if (i >= n) { return 2 * n - 1 - i; } return i; }
+fn blur(id: u32, dir: vec2i) {
+  if (id >= Vw.tw * Vw.th) { return; }
+  let p = vec2i(i32(id % Vw.tw), i32(id / Vw.tw)); let sg = 0.3 * TS; var s = vec4f(0.0); var wt = 0.0;
+  for (var k = -4; k <= 4; k++) {
+    let w = exp(-f32(k * k) / (2.0 * sg * sg)); let q = p + k * dir;
+    s += w * textureLoad(Ts, vec2i(mirror(q.x, i32(Vw.tw)), mirror(q.y, i32(Vw.th))), 0); wt += w;
+  }
+  textureStore(T, vec2u(p), s / wt);
+}
+@compute @workgroup_size(64) fn blurx(@builtin(global_invocation_id) id: vec3u) { blur(id.x, vec2i(1, 0)); }
+@compute @workgroup_size(64) fn blury(@builtin(global_invocation_id) id: vec3u) { blur(id.x, vec2i(0, 1)); }
 @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
   var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0)); return vec4f(p[i], 0.0, 1.0);
 }
 @fragment fn fs(@builtin(position) q: vec4f) -> @location(0) vec4f {
-  let x = q.x / Vw.w * Vw.nx; let y = (1.0 - q.y / Vw.h) * Vw.ny;
-  let s = textureSample(Ts, Sm, vec2f((x + 1.0) / (Vw.nx + 2.0), (y + 1.0) / (Vw.ny + 2.0)));
-  let vf = s.r; let t = select(0.0, clamp(s.g / vf, 0.0, 1.0), vf > 1e-4);
-  let aa = max(fwidth(vf), 1e-4);
-  let L = smoothstep(0.5 - aa, 0.5 + aa, vf);
+  let s = textureSample(Ts, Sm, vec2f(q.x / Vw.w, 1.0 - q.y / Vw.h));
+  let cov = s.r; let t = select(0.0, clamp(s.g / cov, 0.0, 1.0), cov > 1e-3);
+  let aa = max(fwidth(cov), 1e-4);
+  let L = smoothstep(0.5 - aa, 0.5 + aa, cov);
   let liq = vec3f(22.0 + 178.0 * t, 22.0, 22.0 + 24.0 * t) / 255.0;
   return vec4f(mix(Vw.bg.rgb, liq, L), 1.0);
 }
@@ -704,7 +728,7 @@ window.SplashGPU = async function (canvas) {
     const derr = (await dm.getCompilationInfo()).messages.find(m => m.type === 'error');
     if (derr) { console.error('Make a splash: drawing shader line', derr.lineNum, derr.message); return null; }
     var drawPipe = await dev.createRenderPipelineAsync({layout: 'auto', vertex: {module: dm, entryPoint: 'vs'}, fragment: {module: dm, entryPoint: 'fs', targets: [{format: fmtTex}]}});
-    var packPipe = await dev.createComputePipelineAsync({layout: 'auto', compute: {module: dm, entryPoint: 'pack'}});
+    var rpipe = {}; for (const e of ['raster', 'blurx', 'blury']) rpipe[e] = await dev.createComputePipelineAsync({layout: 'auto', compute: {module: dm, entryPoint: e}});
     var sampler = dev.createSampler({magFilter: 'linear', minFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge'});
   } catch (e) { console.error('Make a splash: no GPU solver,', e.message || e); return null; }
 
@@ -749,10 +773,15 @@ window.SplashGPU = async function (canvas) {
     const reads = Array.from({length: NREAD}, () => ({buf: mk(64 * 4, U32.MAP_READ | U32.COPY_DST), busy: false}));
     const vfRead = {buf: mk(4 * NC, U32.MAP_READ | U32.COPY_DST), busy: false, last: -1e9};
     const Vb = mk(48, U32.UNIFORM | U32.COPY_DST);
-    const tex = dev.createTexture({size: [nx + 2, ny + 2], format: 'rgba16float', usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING}); bufs.push(tex);
-    const packBG = dev.createBindGroup({layout: packPipe.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: Vb}}, {binding: 1, resource: {buffer: Fb, size: 8 * NC}}, {binding: 2, resource: tex.createView()}]});
-    const drawBG = dev.createBindGroup({layout: drawPipe.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: Vb}}, {binding: 3, resource: tex.createView()}, {binding: 4, resource: sampler}]});
-    G = {nx, ny, NX, NC, h, W: nx * h, lv, s0, Fb, Sb, Pb, Qb, Ab, BG, bufs, reads, vfRead, Vb, drawBG, packBG, cw: 0, chh: 0, dtEst: 1e-3, ahead: 0, cap: 4, adj: 1, ivals: [], disp: 1 / 60, nf: 0, bench: 2,
+    // the drawing's two textures (the painted liquid, and the blur's half-way)
+    const tw = nx * TS, th = ny * TS, tusage = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING;
+    const TA = dev.createTexture({size: [tw, th], format: 'rgba16float', usage: tusage}), TB = dev.createTexture({size: [tw, th], format: 'rgba16float', usage: tusage}); bufs.push(TA, TB);
+    const rbg = (e, ents) => dev.createBindGroup({layout: rpipe[e].getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: Vb}}, ...ents]});
+    const drawBGs = {raster: rbg('raster', [{binding: 1, resource: {buffer: Fb, size: 20 * NC}}, {binding: 2, resource: TA.createView()}]),
+      blurx: rbg('blurx', [{binding: 2, resource: TB.createView()}, {binding: 3, resource: TA.createView()}]),
+      blury: rbg('blury', [{binding: 2, resource: TA.createView()}, {binding: 3, resource: TB.createView()}])};
+    const drawBG = dev.createBindGroup({layout: drawPipe.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer: Vb}}, {binding: 3, resource: TA.createView()}, {binding: 4, resource: sampler}]});
+    G = {nx, ny, NX, NC, h, W: nx * h, lv, s0, Fb, Sb, Pb, Qb, Ab, BG, bufs, reads, vfRead, Vb, drawBG, drawBGs, tw, th, cw: 0, chh: 0, dtEst: 1e-3, ahead: 0, cap: 4, adj: 1, ivals: [], disp: 1 / 60, nf: 0, bench: 2,
       last: 0, frames: 0, waits: 0, gpuMs: 0, winReal: 0, winSim: 0, winFrames: 0, winSteps: 0, ratio: TARGET, dbg: ''};
     params();
     // the pool, at rest
@@ -839,10 +868,12 @@ window.SplashGPU = async function (canvas) {
       G.cw = canvas.width = w; G.chh = canvas.height = hh;
       const bg = (getComputedStyle(canvas.parentNode).backgroundColor.match(/[\d.]+/g) || [237, 237, 237]).map(Number);
       const v = new ArrayBuffer(48), f = new Float32Array(v), u = new Uint32Array(v);
-      f[0] = w; f[1] = hh; f[2] = G.nx; f[3] = G.ny; u[4] = G.NX; u[5] = G.NC; f[8] = bg[0] / 255; f[9] = bg[1] / 255; f[10] = bg[2] / 255; f[11] = 1;
+      f[0] = w; f[1] = hh; f[2] = G.nx; f[3] = G.ny; u[4] = G.NX; u[5] = G.NC; u[6] = G.tw; u[7] = G.th; f[8] = bg[0] / 255; f[9] = bg[1] / 255; f[10] = bg[2] / 255; f[11] = 1;
       dev.queue.writeBuffer(G.Vb, 0, v);
     }
-    const cp = enc.beginComputePass(); cp.setPipeline(packPipe); cp.setBindGroup(0, G.packBG); cp.dispatchWorkgroups(wg((G.nx + 2) * (G.ny + 2))); cp.end();
+    const cp = enc.beginComputePass(), nt = wg(G.tw * G.th);
+    for (const e of ['raster', 'blurx', 'blury']) { cp.setPipeline(rpipe[e]); cp.setBindGroup(0, G.drawBGs[e]); cp.dispatchWorkgroups(nt); }
+    cp.end();
     const pass = enc.beginRenderPass({colorAttachments: [{view: ctx.getCurrentTexture().createView(), clearValue: {r: 0.93, g: 0.93, b: 0.93, a: 1}, loadOp: 'clear', storeOp: 'store'}]});
     pass.setPipeline(drawPipe); pass.setBindGroup(0, G.drawBG); pass.draw(3); pass.end();
   }

@@ -23,11 +23,12 @@
 <div class="in splashbar">
   <div class="ctrls fctrls"><label for="air">Air speed</label><input id="air" type="range" min="0" max="100" value="75"><output id="airv" for="air"></output><label for="finger">Finger</label><input id="finger" type="range" min="0" max="100" value="100"><output id="fingerv" for="finger"></output></div>
   <div class="fbtns"><button class="btn" id="layers" type="button">Recolor the layers</button><button class="btn" id="reset" type="button">Reset</button><button id="tilt" class="btn" type="button" aria-pressed="false" hidden>Tilt to steer gravity</button></div>
-  <p class="note">A real computation, not an animation, running in your browser: about 2,600 glass beads 1.5 mm across, in a column 10 cm wide and 18 cm tall, colliding with friction, with the air between them computed on a grid of 3.6 mm cells. The model is a simplified version of the volume-filtered Euler–Lagrange approach our lab uses for particle-laden flows: the air’s pressure follows from conserving its mass, and each bead feels that pressure and the drag of the air streaming past it. Computed in two dimensions, a slab one bead thick, played in real time when your device keeps up (the corner shows how much slower it runs if not).</p>
+  <p class="note">A real computation, not an animation, running in your browser: on its graphics processor where it has WebGPU, twelve to twenty-five thousand glass beads 1.5 mm across in a column 30 cm tall and as wide as your screen suits (up to 45 cm); otherwise about 2,600 in a column 10 cm wide and 18 cm tall, colliding with friction, with the air between them computed on a grid of 3.6 mm cells. The model is a simplified version of the volume-filtered Euler–Lagrange approach our lab uses for particle-laden flows: the air’s pressure follows from conserving its mass, and each bead feels that pressure and the drag of the air streaming past it. Computed in two dimensions, a slab one bead thick, played in real time when your device keeps up (the corner shows how much slower it runs if not).</p>
 </div>
 <footer><div class="in">
   © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
 </div></footer>
+<script src="fluidize-gpu.js"></script>
 <script src="fluidize.js"></script>
 <script src="site.js"></script>
 <script data-goatcounter="https://desjardi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
