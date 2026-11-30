@@ -73,7 +73,6 @@ struct Params {
 const NQ = ${NQ}u;
 const NBALL = ${NB}u;
 const K = 4u;                         // slots per contact bin
-const FULL = (1u << NQ) - 1u;         // every bond of an interior point
 var<private> OX: array<i32, ${NQ}> = array<i32, ${NQ}>(${ST.map(b => b.ox).join(', ')});
 var<private> OY: array<i32, ${NQ}> = array<i32, ${NQ}>(${ST.map(b => b.oy).join(', ')});
 var<private> LEN: array<f32, ${NQ}> = array<f32, ${NQ}>(${ST.map(b => b.l.toFixed(9)).join(', ')});
@@ -94,10 +93,11 @@ fn crit(i: u32, j: u32, q: u32) -> f32 {
 }
 fn bget(k: u32) -> f32 { return bitcast<f32>(atomicLoad(&body[k])); }
 fn bset(k: u32, v: f32) { atomicStore(&body[k], bitcast<u32>(v)); }
-fn badd(k: u32, v: f32) {
-  var old = atomicLoad(&body[k]);
-  loop { let r = atomicCompareExchangeWeak(&body[k], old, bitcast<u32>(bitcast<f32>(old) + v)); if (r.exchanged) { break; } old = r.old_value; }
-}
+// forces on a ball, added up from many points at once: in fixed point (2^-19), with integer atomics,
+// which every browser's shader compiler handles
+const FIX = 524288.0;
+fn badd(k: u32, v: f32) { atomicAdd(&body[k], bitcast<u32>(i32(round(clamp(v, -2000.0, 2000.0) * FIX)))); }
+fn bsum(k: u32) -> f32 { return f32(bitcast<i32>(atomicLoad(&body[k]))) / FIX; }
 `;
 // sA/sB: u.xy, v.zw per lattice slot; stat: x0.xy, 1/m, info (bits 0-7 bond count, bit 8 clamped,
 // bit 9 present); dyn: alive-bond mask, live, theta, A (as bits)
@@ -132,7 +132,6 @@ const CLAMPED = 256u;
   sA[i] = s;
   let p = st.xy + s.xy;
   if (p.y < P.cullB || abs(p.x) > P.cullX) { d.y = 0u; dyn[i] = d; return; }
-  if (d.x == FULL) { return; }  // an interior point with every bond: nothing can reach it
   let bx = i32(floor((p.x - P.bx0) / P.cw)); let by = i32(floor((p.y - P.by0) / P.cw));
   if (bx >= 0 && by >= 0 && bx < i32(P.nbx) && by < i32(P.nby)) {
     let b = u32(by) * P.nbx + u32(bx); let k = atomicAdd(&bcount[b], 1u);
@@ -176,13 +175,12 @@ const CLAMPED = 256u;
     let T = WT[q] * ((Ai + bitcast<f32>(dj.w)) * L + (P.cdev * e + P.td * rate) * (mi + stat[j].z));
     f += T * n;
   }
-  // contacts: spring and damper on the overlap, engaged a little early when closing fast; an interior
-  // point with every bond intact cannot touch anything
+  // contacts with every point close by, bonded or not: spring and damper on the overlap, engaged a
+  // little early when closing fast
   let p = st.xy + ui;
   let bx = i32(floor((p.x - P.bx0) / P.cw)); let by = i32(floor((p.y - P.by0) / P.cw));
   let dc = 0.9; let clip = 0.2 * dc; let kk = 0.5 * P.kn; let ee = 0.5 * P.en;
   for (var oy = -1; oy <= 1; oy++) { for (var ox = -1; ox <= 1; ox++) {
-    if (d.x == FULL) { break; }
     let cx = bx + ox; let cy = by + oy;
     if (cx < 0 || cy < 0 || cx >= i32(P.nbx) || cy >= i32(P.nby)) { continue; }
     let b = u32(cy) * P.nbx + u32(cx); let cnt = min(atomicLoad(&bcount[b]), K);
@@ -254,7 +252,7 @@ var<workgroup> RT: array<f32, 256>;
     let o = 24u + 8u * bb; let ac = 24u + 8u * NBALL + 2u * bb;
     if (bget(o + 6u) != 0.0) {
       let Mb = bget(o + 5u);
-      let vb = vec2f(bget(o + 2u), bget(o + 3u)) + h * (vec2f(bget(ac), bget(ac + 1u)) / Mb + vec2f(P.gx, P.gy));
+      let vb = vec2f(bget(o + 2u), bget(o + 3u)) + h * (vec2f(bsum(ac), bsum(ac + 1u)) / Mb + vec2f(P.gx, P.gy));
       let pb = vec2f(bget(o), bget(o + 1u)) + h * vb;
       bset(o, pb.x); bset(o + 1u, pb.y); bset(o + 2u, vb.x); bset(o + 3u, vb.y);
       if (pb.y < P.cullB || abs(pb.x) > P.cullX) { bset(o + 6u, 0.0); }
@@ -263,9 +261,14 @@ var<workgroup> RT: array<f32, 256>;
   }
 }
 
-// 5. empty the contact bins for the next step
-@compute @workgroup_size(256) fn clear(@builtin(global_invocation_id) id: vec3u) {
-  if (id.x < P.nbx * P.nby) { atomicStore(&bcount[id.x], 0u); }
+// 5. empty the contact bins for the next step: each point empties the bin it went into, so the cost
+//    goes with the points, not with the bins
+@compute @workgroup_size(64) fn clear(@builtin(global_invocation_id) id: vec3u) {
+  let i = id.x; if (i >= P.n) { return; }
+  if (dyn[i].y == 0u) { return; }
+  let p = stat[i].xy + sB[i].xy;
+  let bx = i32(floor((p.x - P.bx0) / P.cw)); let by = i32(floor((p.y - P.by0) / P.cw));
+  if (bx >= 0 && by >= 0 && bx < i32(P.nbx) && by < i32(P.nby)) { atomicStore(&bcount[u32(by) * P.nbx + u32(bx)], 0u); }
 }
 `;
 // drawing: the points as squares colored by stress and damage, the balls, the clamp and its wires
@@ -336,27 +339,45 @@ const hint = document.getElementById('hint'), slowEl = document.getElementById('
 const sent = new Set(), track = (path, title) => { const g = window.goatcounter; if (sent.has(path) || !g || !g.count) return; sent.add(path); g.count({path, title, event: true}); };
 const fmt = x => Math.round(x).toLocaleString('en-US');
 let dev, ctx, fmtTex, pipes = {}, buf = {}, groups = [], drawGroups = [], cur = 0, matKey = 'glass', C, N = 0, GW = 0, NCL = 0;
-let Wpx = 0, Hpx = 0, dpr = 1, S = 1, OXp = 0, OYp = 0, last = 0, simAhead = 0, cap = 40, base = 0.1, ratio = SLOW, raf = 0, aim = null, vlast = 0;
+let Wpx = 0, Hpx = 0, dpr = 1, S = 1, OXp = 0, OYp = 0, last = 0, simAhead = 0, cap = 40, ratio = SLOW, raf = 0, aim = null, vlast = 0;
 let occ = new Set(), broken = 0, nb0sum = 0, reading = false, frameNo = 0, ballSlot = 0;
-const VIEW = {x0: -160, x1: 160, y0: -170, y1: 110};     // the world the canvas shows [h]
-const BINS = {x0: -200, y0: -220, w: 1.1};                // contact bins over a bit more than the view
-const NBX = Math.ceil(400 / BINS.w), NBY = Math.ceil(400 / BINS.w), KSLOT = 4;
-const CULL = {b: -215, x: 195};                           // points and balls past these are dropped
+const VIEW = {x0: -160, x1: 160, y0: -170, y1: 110};     // the world the canvas shows at least [h]
+let vis = {l: VIEW.x0, r: VIEW.x1, b: VIEW.y0, t: VIEW.y1};  // and all it shows
+const BINS = {x0: -400, y0: -400, w: 1.1};                // contact bins over more than the widest or tallest canvas shows
+const NBX = Math.ceil(800 / BINS.w), NBY = Math.ceil(650 / BINS.w), KSLOT = 4;
+const CULL = 20;                                          // points and balls this far past the canvas's edges are dropped [h]
 
 async function start() {
   if (!navigator.gpu) return unsupported();
-  const ad = await navigator.gpu.requestAdapter({powerPreference: 'high-performance'}).catch(() => null);
-  if (!ad) return unsupported();
-  dev = await ad.requestDevice();
-  dev.lost.then(() => { hint.textContent = 'The graphics processor was reset: reload the page'; });
-  ctx = gpuC.getContext('webgpu'); fmtTex = navigator.gpu.getPreferredCanvasFormat();
-  ctx.configure({device: dev, format: fmtTex, alphaMode: 'opaque'});
-  const sim = dev.createShaderModule({code: WGSL_SIM});
-  for (const e of ['drift', 'bonds', 'force', 'rigid', 'clear']) pipes[e] = dev.createComputePipeline({layout: 'auto', compute: {module: sim, entryPoint: e}});
-  const dm = dev.createShaderModule({code: WGSL_DRAW});
-  const target = [{format: fmtTex}];
-  for (const e of ['points', 'balls', 'bar']) pipes[e] = dev.createRenderPipeline({layout: 'auto', vertex: {module: dm, entryPoint: e}, fragment: {module: dm, entryPoint: 'frag', targets: target}});
-  reset(); kick();
+  try {
+    const ad = await navigator.gpu.requestAdapter({powerPreference: 'high-performance'}).catch(() => null);
+    if (!ad) return unsupported();
+    dev = await ad.requestDevice();
+    dev.lost.then(i => { if (i.reason !== 'destroyed') fail(`the graphics processor was reset (${i.message}): reload the page`); });
+    dev.addEventListener('uncapturederror', e => fail(e.error.message));
+    ctx = gpuC.getContext('webgpu'); fmtTex = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({device: dev, format: fmtTex, alphaMode: 'opaque'});
+    const sim = dev.createShaderModule({code: WGSL_SIM}), dm = dev.createShaderModule({code: WGSL_DRAW});
+    for (const [name, m] of [['simulation', sim], ['drawing', dm]]) {  // say what a browser's shader compiler did not accept
+      const e = (await m.getCompilationInfo()).messages.find(x => x.type === 'error');
+      if (e) return fail(`the ${name} shader, line ${e.lineNum}: ${e.message}`);
+    }
+    for (const e of ['drift', 'bonds', 'force', 'rigid', 'clear']) { step = `the ${e} pass`; pipes[e] = await dev.createComputePipelineAsync({layout: 'auto', compute: {module: sim, entryPoint: e}}); }
+    const target = [{format: fmtTex}];
+    for (const e of ['points', 'balls', 'bar']) { step = `drawing the ${e}`; pipes[e] = await dev.createRenderPipelineAsync({layout: 'auto', vertex: {module: dm, entryPoint: e}, fragment: {module: dm, entryPoint: 'frag', targets: target}}); }
+    step = 'running'; reset(); kick();
+  } catch (e) { fail(e.message || String(e)); }
+}
+// anything the graphics processor refused, said on the page rather than left as a blank tank
+let failed = false, step = 'starting';
+function fail(msg, where = step) {
+  if (failed) return; failed = true;
+  cancelAnimationFrame(raf); raf = -1;  // and no more frames
+  const s = String(msg); console.error('Crack it:', where, s);
+  // a shader compiler's message can start with the whole translated source: show its errors
+  const k = s.search(/program_source:\d+:\d+: error|Compilation failed/), tail = k >= 0 ? s.slice(k) : s;
+  hint.textContent = `This demo could not start on this graphics processor (${where}): ${tail.slice(0, 600)}`;
+  hint.classList.add('err'); hint.style.opacity = 1;
 }
 function unsupported() {
   hint.textContent = 'This demo needs WebGPU: Chrome or Edge, or Safari 26 or later';
@@ -408,8 +429,8 @@ function reset() {
   const P = new ArrayBuffer(112), Pf = new Float32Array(P), Pu = new Uint32Array(P);
   Pu[0] = n; Pu[1] = GW; Pu[2] = NCL; Pu[3] = Math.floor(Math.random() * 1e9);
   Pf[4] = C.dt; Pf[5] = C.cpr; Pf[6] = C.cdev; Pf[7] = C.td; Pf[8] = C.s0; Pf[9] = SPREAD; Pf[10] = C.kn; Pf[11] = C.en;
-  Pf[12] = 0; Pf[13] = -C.g; Pf[14] = BINS.w; Pf[15] = BINS.x0; Pf[16] = BINS.y0; Pu[17] = NBX; Pu[18] = NBY; Pf[19] = CULL.b;
-  Pf[20] = CULL.x; Pf[21] = kw; Pf[22] = cwd; Pf[23] = DRAG * C.tunit; Pf[25] = top - CLAMP + 1; Pf[26] = GRIP.rows; Pf[27] = GRIP.boost;
+  Pf[12] = 0; Pf[13] = -C.g; Pf[14] = BINS.w; Pf[15] = BINS.x0; Pf[16] = BINS.y0; Pu[17] = NBX; Pu[18] = NBY; Pf[19] = vis.b - CULL;
+  Pf[20] = Math.max(-vis.l, vis.r) + CULL; Pf[21] = kw; Pf[22] = cwd; Pf[23] = DRAG * C.tunit; Pf[25] = top - CLAMP + 1; Pf[26] = GRIP.rows; Pf[27] = GRIP.boost;
   buf.P = mk(P, GPUBufferUsage.UNIFORM);
   buf.view = dev.createBuffer({size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
   buf.read = dev.createBuffer({size: 32 * n, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST});
@@ -422,7 +443,7 @@ function reset() {
       bonds: group(pipes.bonds, [[0, buf.P], [1, a], [3, buf.stat], [4, buf.dyn]]),
       force: group(pipes.force, [[0, buf.P], [1, a], [2, b], [3, buf.stat], [4, buf.dyn], [5, buf.bcount], [6, buf.bslot], [7, buf.body]]),
       rigid: group(pipes.rigid, [[0, buf.P], [2, b], [3, buf.stat], [4, buf.dyn], [7, buf.body], [8, buf.clist]]),
-      clear: group(pipes.clear, [[0, buf.P], [5, buf.bcount]]),
+      clear: group(pipes.clear, [[0, buf.P], [2, b], [3, buf.stat], [4, buf.dyn], [5, buf.bcount]]),
     };
   });
   drawGroups = [buf.sA, buf.sB].map(sb => ({
@@ -450,7 +471,7 @@ function encodeStep(enc) {
   pass.setPipeline(pipes.bonds); pass.setBindGroup(0, g.bonds); pass.dispatchWorkgroups(wg);
   pass.setPipeline(pipes.force); pass.setBindGroup(0, g.force); pass.dispatchWorkgroups(wg);
   pass.setPipeline(pipes.rigid); pass.setBindGroup(0, g.rigid); pass.dispatchWorkgroups(1);
-  pass.setPipeline(pipes.clear); pass.setBindGroup(0, g.clear); pass.dispatchWorkgroups(Math.ceil(NBX * NBY / 256));
+  pass.setPipeline(pipes.clear); pass.setBindGroup(0, g.clear); pass.dispatchWorkgroups(wg);
   pass.end();
   cur ^= 1;
 }
@@ -462,6 +483,10 @@ function layout() {
   gpuC.width = ov.width = Wpx; gpuC.height = ov.height = Hpx;
   S = Math.min(Wpx / (VIEW.x1 - VIEW.x0), Hpx / (VIEW.y1 - VIEW.y0));  // px per h
   OXp = Wpx / 2 - S * (VIEW.x0 + VIEW.x1) / 2; OYp = Hpx / 2 + S * (VIEW.y0 + VIEW.y1) / 2;
+  // all the canvas shows, which on a wide or tall screen is more than VIEW: balls and pieces live
+  // until they leave it
+  vis = {l: -OXp / S, r: (Wpx - OXp) / S, b: (OYp - Hpx) / S, t: OYp / S};
+  if (buf.Pdata) { const Pf = new Float32Array(buf.Pdata); Pf[19] = vis.b - CULL; Pf[20] = Math.max(-vis.l, vis.r) + CULL; dev.queue.writeBuffer(buf.P, 0, buf.Pdata); }
 }
 const X = x => OXp + x * S, Y = y => OYp - y * S;
 const toWorld = e => { const r = ov.getBoundingClientRect(); return {x: ((e.clientX - r.left) * dpr - OXp) / S, y: (OYp - (e.clientY - r.top) * dpr) / S}; };
@@ -474,12 +499,18 @@ function writeView() {
 
 // ---------- each frame: as many steps as keep the pace, then draw ----------
 const debug = /[?&]debug\b/.test(location.search);  // with ?debug, the frame rate and the steps per frame too
-let fps = 60;
+let fps = 60, inflight = 0, winReal = 0, winSim = 0, skipped = 0, gpuMs = 0, disp = 1 / 60, nframes = 0;
+const ivals = [];
+// a frame's work is queued: count it until the GPU is done, and time how long that takes (for ?debug)
+const queued = () => { inflight++; const d = dev, t0 = performance.now(); d.queue.onSubmittedWorkDone().then(() => { if (dev !== d) return; inflight--; gpuMs = 0.9 * gpuMs + 0.1 * (performance.now() - t0); }); };
 function frame(now) {
   raf = 0;
   const first = !last, real = first ? 1 / 60 : Math.min(0.1, (now - last) / 1000); last = now;
-  simAhead += real / SLOW / C.tunit;
-  const n = Math.min(Math.floor(simAhead / C.dt), cap); simAhead -= n * C.dt;
+  simAhead += real / SLOW / C.tunit; winReal += real;
+  // at most two frames of work queued on the GPU: a browser that does not hold frames back while the
+  // GPU is behind would otherwise let the queue, and the lag, grow
+  if (inflight >= 2) { skipped++; cap = Math.max(20, Math.floor(cap * 0.9)); overlay(); kick(); return; }
+  const n = Math.min(Math.floor(simAhead / C.dt), cap); simAhead -= n * C.dt; winSim += n * C.dt * C.tunit;
   if (simAhead > 4 * cap * C.dt) simAhead = 0;  // the GPU cannot keep up: drop the backlog, run slower
   const enc = dev.createCommandEncoder();
   for (let k = 0; k < n; k++) encodeStep(enc);
@@ -493,7 +524,7 @@ function frame(now) {
   // now and then, read the points back: for the aiming line and the count of broken bonds
   if (!reading && frameNo++ % 12 === 0) {
     enc.copyBufferToBuffer(cur ? buf.sB : buf.sA, 0, buf.read, 0, 16 * N); enc.copyBufferToBuffer(buf.dyn, 0, buf.read, 16 * N, 16 * N);
-    dev.queue.submit([enc.finish()]); reading = true;
+    dev.queue.submit([enc.finish()]); reading = true; queued();
     const rb = buf.read;
     rb.mapAsync(GPUMapMode.READ).then(() => {
       const f = new Float32Array(rb.getMappedRange().slice(0)), u = new Uint32Array(f.buffer), o = new Set(); let left = 0;
@@ -505,15 +536,15 @@ function frame(now) {
       rb.unmap(); if (rb !== buf.read) return;
       occ = o; broken = Math.max(broken, Math.round((nb0sum - left) / 2)); reading = false; status();
     }).catch(() => { if (rb === buf.read) reading = false; });
-  } else dev.queue.submit([enc.finish()]);
-  // the display's own frame interval, whatever its rate: the shortest recent one, drifting up slowly.
-  // If frames come late while the steps are capped, the GPU is the bottleneck: take fewer steps; if
-  // they come on time, more
-  if (!first) base = real < base ? real : base + 0.002 * (real - base);
-  if (n >= cap && real > 1.35 * base) cap = Math.max(20, Math.floor(cap * 0.9)); else if (n >= cap && real < 1.15 * base) cap = Math.min(800, Math.ceil(cap * 1.05));
-  if (n) { const r = real / (n * C.dt * C.tunit); ratio = 0.95 * ratio + 0.05 * r; }
+  } else { dev.queue.submit([enc.finish()]); queued(); }
+  // the display's own frame interval, whatever its rate: the median of the last second's, which a few
+  // odd frames do not sway. If frames come late while the steps are capped, the GPU is the bottleneck:
+  // take fewer steps; if they come on time, more
+  if (!first) { ivals.push(real); if (ivals.length > 61) ivals.shift(); if (++nframes % 10 === 0 && ivals.length > 10) disp = [...ivals].sort((a, b) => a - b)[ivals.length >> 1]; }
+  if (n >= cap && real > 1.4 * disp) cap = Math.max(20, Math.floor(cap * 0.9)); else if (n >= cap && real < 1.2 * disp) cap = Math.min(800, Math.ceil(cap * 1.05));
+  if (winReal > 0.5) { if (winSim) ratio = winReal / winSim; winReal = winSim = 0; }  // the pace, over half a second
   fps = 0.95 * fps + 0.05 / Math.max(real, 1e-3);
-  slowEl.textContent = `${ratio < 10 ? ratio.toFixed(1) : Math.round(ratio)}× slower than real time` + (debug ? ` · ${Math.round(fps)} fps · ${n} steps/frame (cap ${cap})` : '');
+  slowEl.textContent = `${ratio < 10 ? ratio.toFixed(1) : Math.round(ratio)}× slower than real time` + (debug ? ` · ${Math.round(fps)} fps · ${n} steps/frame (cap ${cap}) · GPU done ${gpuMs.toFixed(1)} ms after each frame · ${skipped} frames waited for it` : '');
   overlay();
   kick();
 }
@@ -521,6 +552,7 @@ function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 const popcount = v => { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; };
 
 function status() {
+  if (failed) return;
   hint.textContent = vlast ? '' : 'Press anywhere to place the slingshot, pull back and let go';
   const bits = [];
   if (vlast) bits.push(`ball ${vlast < 10 ? vlast.toFixed(1) : fmt(vlast)} m/s`);
@@ -548,7 +580,7 @@ function path(a, dx, dy, v) {
   let x = a.x, y = a.y, wx = u * dx, wy = u * dy;
   for (let n = 0; n < 3000; n++) {
     const tau = 1 / Math.hypot(wx, wy); x += wx * tau; y += wy * tau; wy -= gh * tau;
-    if (near(x, y) || x < VIEW.x0 || x > VIEW.x1 || y < VIEW.y0 || y > VIEW.y1) break;
+    if (near(x, y) || x < vis.l || x > vis.r || y < vis.b || y > vis.t) break;
     if (n % 5 === 4) out.push({x, y});
   }
   return out;
