@@ -29,13 +29,14 @@
 <section class="pagehead"><div class="in"><h1>Make a splash</h1><p>Press and hold anywhere in the tank: water gathers at the pointer and drips off whenever the drop gets big enough. Move while holding to throw the drops; let go to drop what is left. Press inside the water to grow air bubbles the same way. The tank is closed, so no water gets out.</p></div></section>
 <div class="tank"><canvas id="c" aria-hidden="true"></canvas><canvas id="k" aria-hidden="true"></canvas><canvas id="o" aria-label="Interactive water simulation: press and hold to grow a drop, release to drop it"></canvas><div class="hint" id="hint">Press and hold</div><div class="slow" id="slow"></div></div>
 <div class="in splashbar">
-  <p class="note">A real two-phase flow solve, not an animation, running in your browser: water and the air above it on a grid, the interface tracked with a geometric volume-of-fluid method and its curvature fitted for surface tension, following the scheme of our open-source code <a href="codes.html">NGA2</a>. New drops are dyed red so you can watch them mix into the pool; the dye fades back over a few seconds. The tank is 10 cm tall and plays in slow motion; the readout shows how much slower than real time your device can run it. Viscosity and surface tension start from water’s values and scale with the sliders.</p>
+  <p class="note">A real two-phase flow solve, not an animation, running in your browser (on its graphics processor where it has WebGPU, on a grid twice as fine): water and the air above it on a grid, the interface tracked with a geometric volume-of-fluid method and its curvature fitted for surface tension, following the scheme of our open-source code <a href="codes.html">NGA2</a>. New drops are dyed red so you can watch them mix into the pool; the dye fades back over a few seconds. The tank is 10 cm tall and plays in slow motion; the readout shows how much slower than real time your device can run it. Viscosity and surface tension start from water’s values and scale with the sliders.</p>
   <div class="ctrls">
     <label for="visc">Viscosity</label><input id="visc" type="range" min="0" max="150" value="50"><output id="viscv" for="visc"></output>
     <label for="sten">Surface tension</label><input id="sten" type="range" min="0" max="200" value="100"><output id="stenv" for="sten"></output>
   </div>
   <button id="tilt" class="btn" type="button" aria-pressed="false" hidden>Tilt to steer gravity</button>
 </div>
+<script src="splash-gpu.js"></script>
 <script src="splash.js"></script>
 <footer><div class="in">
   © 2026 Computational ThermoFluids Lab · Sibley School of Mechanical and Aerospace Engineering, Cornell University
