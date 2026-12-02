@@ -483,14 +483,15 @@ fn Ax(k: u32, c: u32) -> f32 {   // the operator on field k, at cell c
   let m = wmax(t, mx); let n = wmax(t, mb); if (t == 0u) { S[PC + wg.x] = m; S[PE + wg.x] = n; }
 }
 // after the preconditioner: converged yet? (then this and the next iterations step by zero); the new
-// direction, from the preconditioned residual without its mean (the constant is not part of the solution)
+// direction, from the preconditioned residual (level 0's y, Q) without its mean (the constant is not
+// part of the solution)
 @compute @workgroup_size(256) fn upds(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
   let rmax = pmax(PC, NWG, t); let tol = pmax(PE, NWG, t) * P.tol; let sn = psum(PA, P.npart0, t); let zbar = psum(PF, P.npart0, t) / f32(P.nx * P.ny); let it = QQ.it;
   let done = rmax < tol;
   var be = 0.0; if (it > 0u && abs(S[S_SIG + it - 1u]) > 1e-30) { be = sn / S[S_SIG + it - 1u]; } if (!(abs(be) < 1e20)) { be = 0.0; }
   if (wg.x == 0u && t == 0u) { S[S_SIG + it] = sn; S[S_DONE] = select(0.0, 1.0, done); if (!done) { S[S_ITS] = S[S_ITS] + 1.0; } }
   let nx = i32(P.nx); let ny = i32(P.ny);
-  for (var k = i32(wg.x * 256u + t); k < nx * ny; k += i32(NWG * 256u)) { let c = cc(k % nx, k / nx); fs(F_SS, c, f(F_Z, c) - zbar + be * f(F_SS, c)); }
+  for (var k = i32(wg.x * 256u + t); k < nx * ny; k += i32(NWG * 256u)) { let c = cc(k % nx, k / nx); fs(F_SS, c, f(F_Q, c) - zbar + be * f(F_SS, c)); }
 }
 @compute @workgroup_size(256) fn matvec(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
   let nx = i32(P.nx); let ny = i32(P.ny); var s = 0.0;
@@ -515,8 +516,10 @@ fn Ax(k: u32, c: u32) -> f32 {   // the operator on field k, at cell c
 }
 
 // ---------- the multigrid preconditioner: aggregation of 2x2 cells, as on the CPU ----------
-struct Lv { n: u32, m: u32, P: u32, o: u32, d: u32, id: u32, e: u32, u: u32, x: u32, b: u32, tx: u32 };
-fn lv(l: u32) -> Lv { let q = 16u * l; return Lv(A[q], A[q + 1u], A[q + 2u], A[q + 3u], A[q + 4u], A[q + 5u], A[q + 6u], A[q + 7u], A[q + 8u], A[q + 9u], A[q + 10u]); }
+// y receives the post-smoothing; cx is where the next finer level reads this level's correction (y for
+// the tiled levels, x for the small ones)
+struct Lv { n: u32, m: u32, P: u32, o: u32, d: u32, id: u32, e: u32, u: u32, x: u32, b: u32, tx: u32, y: u32, cx: u32 };
+fn lv(l: u32) -> Lv { let q = 16u * l; return Lv(A[q], A[q + 1u], A[q + 2u], A[q + 3u], A[q + 4u], A[q + 5u], A[q + 6u], A[q + 7u], A[q + 8u], A[q + 9u], A[q + 10u], A[q + 11u], A[q + 12u]); }
 fn lk(v: Lv, i: u32, j: u32) -> u32 { return v.o + i + j * v.P; }
 fn gsAt(v: Lv, k: u32) -> f32 {
   return (F[v.b + k] - F[v.e + k - 1u] * F[v.x + k - 1u] - F[v.e + k] * F[v.x + k + 1u] - F[v.u + k - v.P] * F[v.x + k - v.P] - F[v.u + k] * F[v.x + k + v.P]) * F[v.id + k];
@@ -548,15 +551,16 @@ fn resAt(v: Lv, k: u32) -> f32 {
 // smoothing on 16x16 tiles in workgroup memory, all the red-black sweeps in one pass. Each tile also
 // sweeps a border two cells wide per sweep (as far as a sweep carries) inside a frozen ring, so its
 // own cells come out exactly as global red-black Gauss-Seidel would leave them. Before the coarse
-// correction from zero, red first; after it, with the doubled correction added as the tile loads,
-// black first: the two are adjoint, so the preconditioner stays symmetric
+// correction from zero, red first, into x; after it, from x with the doubled correction added as the
+// tile loads, black first, into y (a tile writing x would hand its neighbours, still loading, cells
+// already corrected and smoothed): the two are adjoint, so the preconditioner stays symmetric
 const TW = ${16 + 4 * NU}u; const EW = ${18 + 4 * NU}u; const OFF = ${2 * NU + 1}; const RQ = ${Math.ceil((16 + 4 * NU) ** 2 / 256)}u;   // swept width, with the ring, offset, cells per thread
 var<workgroup> tx: array<f32, ${(18 + 4 * NU) ** 2}>;   // the tile, its border (two cells per sweep) and the frozen ring
 fn tileSmooth(v: Lv, w: Lv, t: u32, wg: vec3u, post: bool) -> vec2f {
   let i0 = i32(wg.x * 16u) - OFF; let j0 = i32(wg.y * 16u) - OFF;
   for (var q = t; q < EW * EW; q += 256u) {
     let i = i0 + i32(q % EW); let j = j0 + i32(q / EW); var x = 0.0;
-    if (post && i >= 0 && j >= 0 && u32(i) < v.n && u32(j) < v.m) { x = F[v.x + lk(v, u32(i), u32(j))] + OMEGA * F[w.x + lk(w, u32(i) / 2u, u32(j) / 2u)]; }
+    if (post && i >= 0 && j >= 0 && u32(i) < v.n && u32(j) < v.m) { x = F[v.x + lk(v, u32(i), u32(j))] + OMEGA * F[w.cx + lk(w, u32(i) / 2u, u32(j) / 2u)]; }
     tx[q] = x;
   }
   workgroupBarrier();
@@ -582,7 +586,7 @@ fn tileSmooth(v: Lv, w: Lv, t: u32, wg: vec3u, post: bool) -> vec2f {
   }
   // the tile's own cells back to the level
   let li = t % 16u; let lj = t / 16u; let i = wg.x * 16u + li; let j = wg.y * 16u + lj;
-  if (i < v.n && j < v.m) { let k = lk(v, i, j); let x = tx[(lj + u32(OFF)) * EW + li + u32(OFF)]; F[v.x + k] = x; return vec2f(x * F[v.b + k], x); }
+  if (i < v.n && j < v.m) { let k = lk(v, i, j); let x = tx[(lj + u32(OFF)) * EW + li + u32(OFF)]; F[select(v.x, v.y, post) + k] = x; return vec2f(x * F[v.b + k], x); }
   return vec2f(0.0);
 }
 @compute @workgroup_size(256) fn tpre(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
@@ -746,19 +750,22 @@ window.SplashGPU = async function (canvas) {
   function build(nx, ny) {   // the grid and its buffers, with the pool at rest
     if (G) for (const b of G.bufs) b.destroy();
     const NX = nx + 4, NY = ny + 4, NC = NX * NY, h = H / ny;
-    // the multigrid levels: level 0 is the pressure system itself, in place; levels from s0 on are small
+    // the multigrid levels: level 0 is the pressure system itself, in place (x = Z, b = R, and y = Q, free
+    // during the V-cycle); levels from s0 on are small. The tiled levels post-smooth from x into y, and the
+    // next finer level reads the correction from cx: y on a tiled level, x on a small one
     const lv = [{n: nx, m: ny}]; for (let n = nx, m = ny; !(n * m <= 64 || (n < 4 && m < 4));) { n = Math.ceil(n / 2); m = Math.ceil(m / 2); lv.push({n, m}); }
     let s0 = lv.findIndex(q => q.n * q.m <= SMALL); if (s0 < 1) s0 = 1;
     let top = FIELDS.length * NC;
     lv.forEach((q, l) => {
       q.tx = Math.ceil(q.n / 16); q.ty = Math.ceil(q.m / 16);
-      if (l === 0) Object.assign(q, {P: NX, o: 2 * NX + 2, d: FI.AD * NC, id: FI.ID0 * NC, e: FI.AE * NC, u: FI.AN * NC, x: FI.Z * NC, b: FI.R * NC});
-      else { const Pp = q.n + 2, sz = Pp * (q.m + 2); Object.assign(q, {P: Pp, o: Pp + 1}); for (const a of ['d', 'id', 'e', 'u', 'x', 'b']) { q[a] = top; top += sz; } }
+      if (l === 0) Object.assign(q, {P: NX, o: 2 * NX + 2, d: FI.AD * NC, id: FI.ID0 * NC, e: FI.AE * NC, u: FI.AN * NC, x: FI.Z * NC, b: FI.R * NC, y: FI.Q * NC});
+      else { const Pp = q.n + 2, sz = Pp * (q.m + 2); Object.assign(q, {P: Pp, o: Pp + 1}); for (const a of ['d', 'id', 'e', 'u', 'x', 'b', 'y']) { q[a] = top; top += sz; } }
+      q.cx = l < s0 ? q.y : q.x;
     });
     const bufs = [], mk = (size, usage) => { const b = dev.createBuffer({size, usage}); bufs.push(b); return b; };
     const Fb = mk(4 * top, U32.STORAGE | U32.COPY_SRC | U32.COPY_DST), Sb = mk(4 * 4096, U32.STORAGE | U32.COPY_SRC | U32.COPY_DST);
     const Pb = mk(80, U32.UNIFORM | U32.COPY_DST);
-    const table = new Uint32Array(16 * lv.length); lv.forEach((q, l) => table.set([q.n, q.m, q.P, q.o, q.d, q.id, q.e, q.u, q.x, q.b, q.tx], 16 * l));
+    const table = new Uint32Array(16 * lv.length); lv.forEach((q, l) => table.set([q.n, q.m, q.P, q.o, q.d, q.id, q.e, q.u, q.x, q.b, q.tx, q.y, q.cx], 16 * l));
     const Ab = mk(table.byteLength, U32.STORAGE | U32.COPY_DST); dev.queue.writeBuffer(Ab, 0, table);
     // the per-dispatch uniforms: slice 0 for the drops, 1 + l for level l, 1 + levels + k for PCG iteration k
     const NIT = Math.max(...ITERS), nsl = 1 + lv.length + NIT, Qd = new Uint32Array(64 * nsl);

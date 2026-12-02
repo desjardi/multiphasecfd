@@ -207,13 +207,13 @@ fn converged(it: u32, t: u32) -> bool { return !(psum(1u + it, NWG, t) > 1e-8 * 
   }
   rr = wsum(t, rr); bb = wsum(t, bb); if (t == 0u) { af[part(1u) + wg.x] = rr; af[part(0u) + wg.x] = bb; }
 }
-// after the preconditioner (z): the new direction
+// after the preconditioner (z, in level 0's y: QQ): the new direction
 @compute @workgroup_size(256) fn upds(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
   let it = Q.it; let done = converged(it, t); let rz = psum(20u, Q.p3, t);
   let sc = part(28u);
   var be = 0.0; if (it > 0u && af[sc + it - 1u] != 0.0) { be = rz / af[sc + it - 1u]; }
   if (wg.x == 0u && t == 0u) { af[sc + it] = rz; if (!done) { af[arrayLength(&af) - 1u] += 1.0; } }
-  if (!done) { for (var c = wg.x * 256u + t; c < P.nc; c += NWG * 256u) { as_(A_DD, c, a(A_Z, c) + be * a(A_DD, c)); } }
+  if (!done) { for (var c = wg.x * 256u + t; c < P.nc; c += NWG * 256u) { as_(A_DD, c, a(A_QQ, c) + be * a(A_DD, c)); } }
 }
 @compute @workgroup_size(256) fn matvec(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
   let done = converged(Q.it, t); var sq = 0.0;
@@ -230,9 +230,11 @@ fn converged(it: u32, t: u32) -> bool { return !(psum(1u + it, NWG, t) > 1e-8 * 
   }
   rr = wsum(t, rr); if (t == 0u) { af[part(2u + it) + wg.x] = rr; }
 }
-// the multigrid: levels in L (16 words each), unpadded, the edges handled explicitly
-struct Lv { n: u32, m: u32, d: u32, id: u32, e: u32, u: u32, x: u32, b: u32, tx: u32 };
-fn lv(l: u32) -> Lv { let q = 16u * l; return Lv(L[q], L[q + 1u], L[q + 2u], L[q + 3u], L[q + 4u], L[q + 5u], L[q + 6u], L[q + 7u], L[q + 8u]); }
+// the multigrid: levels in L (16 words each), unpadded, the edges handled explicitly. y receives the
+// post-smoothing; cx is where the next finer level reads this level's correction (y for the tiled
+// levels, x for the small ones)
+struct Lv { n: u32, m: u32, d: u32, id: u32, e: u32, u: u32, x: u32, b: u32, tx: u32, y: u32, cx: u32 };
+fn lv(l: u32) -> Lv { let q = 16u * l; return Lv(L[q], L[q + 1u], L[q + 2u], L[q + 3u], L[q + 4u], L[q + 5u], L[q + 6u], L[q + 7u], L[q + 8u], L[q + 9u], L[q + 10u]); }
 fn nbr(v: Lv, i: u32, j: u32, k: u32) -> f32 {   // the neighbours' part: e x_e + e_w x_w + u x_n + u_s x_s
   var s = 0.0;
   if (i > 0u) { s += af[v.e + k - 1u] * af[v.x + k - 1u]; }
@@ -260,14 +262,16 @@ fn resAt(v: Lv, i: u32, j: u32) -> f32 { let k = j * v.n + i; return af[v.b + k]
   for (var b = 0u; b < 2u; b++) { for (var q = 0u; q < 2u; q++) { let i = 2u * I + q; let j = 2u * J + b; if (i < v.n && j < v.m) { r += resAt(v, i, j); } } }
   af[w.b + t] = r;
 }
-// tiles of 16x16 with a border two cells wide per sweep and a frozen ring: exactly global red-black sweeps
+// tiles of 16x16 with a border two cells wide per sweep and a frozen ring: exactly global red-black sweeps.
+// Before the coarse correction from zero, into x; after it, from x with the correction added as the tile
+// loads, into y (a tile writing x would hand its neighbours, still loading, cells already corrected and smoothed)
 const TW = ${16 + 4 * NU}u; const EW = ${18 + 4 * NU}u; const OFF = ${2 * NU + 1}; const RQ = ${Math.ceil((16 + 4 * NU) ** 2 / 256)}u;
 var<workgroup> tx: array<f32, ${(18 + 4 * NU) ** 2}>;
 fn tileSmooth(v: Lv, w: Lv, t: u32, wg: vec3u, post: bool) -> f32 {
   let i0 = i32(wg.x * 16u) - OFF; let j0 = i32(wg.y * 16u) - OFF;
   for (var q = t; q < EW * EW; q += 256u) {
     let i = i0 + i32(q % EW); let j = j0 + i32(q / EW); var x = 0.0;
-    if (post && i >= 0 && j >= 0 && u32(i) < v.n && u32(j) < v.m) { x = af[v.x + u32(j) * v.n + u32(i)] + OMEGA * af[w.x + (u32(j) / 2u) * w.n + u32(i) / 2u]; }
+    if (post && i >= 0 && j >= 0 && u32(i) < v.n && u32(j) < v.m) { x = af[v.x + u32(j) * v.n + u32(i)] + OMEGA * af[w.cx + (u32(j) / 2u) * w.n + u32(i) / 2u]; }
     tx[q] = x;
   }
   workgroupBarrier();
@@ -293,7 +297,7 @@ fn tileSmooth(v: Lv, w: Lv, t: u32, wg: vec3u, post: bool) -> f32 {
     workgroupBarrier();
   }
   let li = t % 16u; let lj = t / 16u; let i = wg.x * 16u + li; let j = wg.y * 16u + lj;
-  if (i < v.n && j < v.m) { let k = j * v.n + i; let x = tx[(lj + u32(OFF)) * EW + li + u32(OFF)]; af[v.x + k] = x; return x * af[v.b + k]; }
+  if (i < v.n && j < v.m) { let k = j * v.n + i; let x = tx[(lj + u32(OFF)) * EW + li + u32(OFF)]; af[select(v.x, v.y, post) + k] = x; return x * af[v.b + k]; }
   return 0.0;
 }
 @compute @workgroup_size(256) fn tpre(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
@@ -422,19 +426,22 @@ window.FluidizeGPU = async function (canvas) {
     const bufs = [], mk = (size, usage) => { const b = dev.createBuffer({size, usage}); bufs.push(b); return b; };
     const ST = mk(32 * N, U.STORAGE | U.COPY_DST | U.COPY_SRC), CNT = mk(8 * NB, U.STORAGE | U.COPY_DST);
     const SB = 2 * NB * KS, IX = mk(4 * (SB + 2 * N), U.STORAGE | U.COPY_DST), BA = mk(16 * N, U.STORAGE | U.COPY_DST);
-    // the air's multigrid: level 0 is the pressure system itself; the coarser levels after the fields
-    // and the partial sums; levels from s0 on are cycled inside one workgroup
+    // the air's multigrid: level 0 is the pressure system itself (x = Z, b = R, and y = QQ, free during
+    // the V-cycle); the coarser levels after the fields and the partial sums; levels from s0 on are cycled
+    // inside one workgroup. The tiled levels post-smooth from x into y, and the next finer level reads
+    // the correction from cx: y on a tiled level, x on a small one
     const FI = n => AIRF.indexOf(n) * NC;
     const lv = [{n: NX, m: NY}]; for (let n = NX, m = NY; !(n * m <= 64 || (n < 4 && m < 4));) { n = Math.ceil(n / 2); m = Math.ceil(m / 2); lv.push({n, m}); }
     let s0 = lv.findIndex(q => q.n * q.m <= 1024); if (s0 < 1) s0 = 1;
     let top = AIRF.length * NC + 30 * 64;
     lv.forEach((q, l) => {
       q.tx = Math.ceil(q.n / 16); q.ty = Math.ceil(q.m / 16);
-      if (l === 0) Object.assign(q, {d: FI('DIAG'), id: FI('ID0'), e: FI('E0'), u: FI('U0'), x: FI('Z'), b: FI('R')});
-      else for (const k of ['d', 'id', 'e', 'u', 'x', 'b']) { q[k] = top; top += q.n * q.m; }
+      if (l === 0) Object.assign(q, {d: FI('DIAG'), id: FI('ID0'), e: FI('E0'), u: FI('U0'), x: FI('Z'), b: FI('R'), y: FI('QQ')});
+      else for (const k of ['d', 'id', 'e', 'u', 'x', 'b', 'y']) { q[k] = top; top += q.n * q.m; }
+      q.cx = l < s0 ? q.y : q.x;
     });
     const AFN = top + 4, AF = mk(4 * AFN, U.STORAGE | U.COPY_DST | U.COPY_SRC), ACC = mk(16 * NC, U.STORAGE | U.COPY_DST);
-    const table = new Uint32Array(16 * lv.length); lv.forEach((q, l) => table.set([q.n, q.m, q.d, q.id, q.e, q.u, q.x, q.b, q.tx], 16 * l));
+    const table = new Uint32Array(16 * lv.length); lv.forEach((q, l) => table.set([q.n, q.m, q.d, q.id, q.e, q.u, q.x, q.b, q.tx, q.y, q.cx], 16 * l));
     const LB = mk(table.byteLength, U.STORAGE | U.COPY_DST); dev.queue.writeBuffer(LB, 0, table);
     // the per-dispatch uniforms: the beads' copy (0, 1), the CG iteration (2 + k), the level (2 + CG_ITS + l), the small levels
     const nsl = 3 + CG_ITS + lv.length, PB = mk(128, U.UNIFORM | U.COPY_DST), QB = mk(256 * nsl, U.UNIFORM | U.COPY_DST);
